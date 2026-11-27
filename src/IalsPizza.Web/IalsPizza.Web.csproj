@@ -1,0 +1,16 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+    <UserSecretsId>1df7bc24-5175-4515-84f6-99f730183187</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\IalsPizza.Application\IalsPizza.Application.csproj" />
+    <ProjectReference Include="..\IalsPizza.Infrastructure\IalsPizza.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

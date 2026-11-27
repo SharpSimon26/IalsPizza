@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/IalsPizza.Application/IalsPizza.Application.csproj" Id="fc7b1a29-93bb-4532-a343-bf15df8c1ec0" />
+  <Project Path="src/IalsPizza.Domain/IalsPizza.Domain.csproj" Id="b4030f72-c68a-46aa-97bd-8f10cedb83cd" />
+  <Project Path="src/IalsPizza.Infrastructure/IalsPizza.Infrastructure.csproj" Id="ce4f8c16-d65e-4304-b9cd-db837baabc93" />
+  <Project Path="src/IalsPizza.Web/IalsPizza.Web.csproj" Id="724a256c-554a-4e1b-99ef-a508d6a2e61c" />
+</Solution>

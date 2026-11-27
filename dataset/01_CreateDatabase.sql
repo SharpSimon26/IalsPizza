@@ -1,0 +1,5 @@
+CREATE DATABASE IalsPizzaDB COLLATE Latin1_General_100_CI_AS_SC_UTF8;
+GO
+
+USE [IalsPizzaDB];
+GO
