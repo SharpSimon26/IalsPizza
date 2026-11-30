@@ -1,0 +1,281 @@
+@page "/orders/{OrderId:int}"
+
+<PageTitle>IAL's Pizza | Ordine #@OrderId</PageTitle>
+
+<div class="order-detail-page">
+
+    <div class="detail-heading">
+        <div>
+            <div class="detail-breadcrumb">
+                <a href="/orders">Ordini</a>
+                <i class="bi bi-chevron-right"></i>
+                <span>Dettaglio ordine</span>
+            </div>
+
+            <div class="detail-title">
+                <h1>Ordine #@OrderId</h1>
+                <span class="order-open-badge">
+                    <i class="bi bi-circle-fill"></i>
+                    Aperto
+                </span>
+            </div>
+
+            <p>Gestione delle portate e riepilogo del conto.</p>
+        </div>
+
+        <div class="detail-table-info">
+            <i class="bi bi-grid"></i>
+            <span>Tavolo 4</span>
+        </div>
+    </div>
+
+    <div class="detail-meta">
+        <div>
+            <i class="bi bi-calendar3"></i>
+            <span>29 novembre 2026</span>
+        </div>
+
+        <div>
+            <i class="bi bi-clock"></i>
+            <span>Aperto alle 20:32</span>
+        </div>
+
+        <div>
+            <i class="bi bi-egg-fried"></i>
+            <span>@_lines.Count(l => l.Status != LineStatus.Cancelled) portate</span>
+        </div>
+    </div>
+
+    <div class="detail-layout">
+
+        <section class="detail-lines-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Portate ordinate</h2>
+                    <span>Visualizza lo stato di ogni portata.</span>
+                </div>
+
+                <span class="lines-count">@_lines.Count(l => l.Status != LineStatus.Cancelled) attive</span>
+            </div>
+
+            <div class="order-lines">
+
+                @foreach (var line in _lines)
+                {
+                    <article class="order-line @(line.Status == LineStatus.Cancelled ? "line-cancelled" : "")">
+
+                        <div class="line-main">
+
+                            <div class="line-quantity">
+                                @line.Quantity<span>x</span>
+                            </div>
+
+                            <div class="line-info">
+                                <div class="line-title">
+                                    <strong>@line.DishName</strong>
+
+                                    <span class="line-status @GetStatusClass(line.Status)">
+                                        @GetStatusLabel(line.Status)
+                                    </span>
+                                </div>
+
+                                @if (!string.IsNullOrWhiteSpace(line.Notes))
+                                {
+                                    <div class="line-notes">
+                                        <i class="bi bi-chat-left-text"></i>
+                                        @line.Notes
+                                    </div>
+                                }
+
+                                <div class="line-price">
+                                    @line.UnitPrice.ToString("C2")
+                                    <span>cadauno</span>
+                                </div>
+                            </div>
+
+                            <div class="line-total">
+                                @line.Total.ToString("C2")
+                            </div>
+
+                        </div>
+
+                    </article>
+                }
+
+            </div>
+
+            <div class="detail-lines-note">
+                <i class="bi bi-info-circle"></i>
+                Le portate annullate sono escluse dal totale del conto.
+            </div>
+
+        </section>
+
+        <aside class="detail-summary">
+
+            <section class="summary-panel">
+
+                <div class="summary-panel-heading">
+                    <div>
+                        <h2>Riepilogo conto</h2>
+                        <span>Situazione economica dell'ordine.</span>
+                    </div>
+                    <i class="bi bi-receipt"></i>
+                </div>
+
+                <div class="summary-breakdown">
+                    <div>
+                        <span>Totale portate</span>
+                        <strong>@OrderTotal.ToString("C2")</strong>
+                    </div>
+
+                    <div>
+                        <span>Pagamenti ricevuti</span>
+                        <strong class="paid-amount">- @TotalPaid.ToString("C2")</strong>
+                    </div>
+                </div>
+
+                <div class="summary-balance">
+                    <span>Saldo residuo</span>
+                    <strong>@Balance.ToString("C2")</strong>
+                </div>
+
+                <div class="payment-section">
+
+                    <div class="payment-heading">
+                        <h3>Pagamenti</h3>
+                        <span>@_payments.Count registrati</span>
+                    </div>
+
+                    @if (_payments.Count > 0)
+                    {
+                        <div class="payment-list">
+                            @foreach (var payment in _payments)
+                            {
+                                <div class="payment-item">
+                                    <div class="payment-method">
+                                        <i class="bi @payment.Icon"></i>
+                                        <div>
+                                            <strong>@payment.Method</strong>
+                                            <span>@payment.Time</span>
+                                        </div>
+                                    </div>
+
+                                    <strong>@payment.Amount.ToString("C2")</strong>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <span class="no-payments">Nessun pagamento registrato.</span>
+                    }
+
+                </div>
+
+                <div class="summary-actions">
+                    <button type="button" class="btn-add-payment" disabled
+                            title="Funzione non ancora collegata">
+                        <i class="bi bi-plus-circle"></i>
+                        Registra pagamento
+                    </button>
+
+                    <button type="button" class="btn-close-order" disabled
+                            title="Funzione non ancora collegata">
+                        <i class="bi bi-check-circle"></i>
+                        Chiudi conto
+                    </button>
+                </div>
+
+            </section>
+
+            <div class="detail-summary-note">
+                <i class="bi bi-info-circle"></i>
+                La chiusura del conto sarà un'operazione manuale, disponibile quando il saldo sarà pari a zero.
+            </div>
+
+        </aside>
+
+    </div>
+
+</div>
+
+@code {
+
+    [Parameter]
+    public int OrderId { get; set; }
+
+    private enum LineStatus
+    {
+        Pending,
+        Preparing,
+        Ready,
+        Served,
+        Cancelled
+    }
+
+    private sealed record OrderLineViewModel(
+        int OrderLineId,
+        string DishName,
+        int Quantity,
+        decimal UnitPrice,
+        string? Notes,
+        LineStatus Status)
+    {
+        public decimal Total => Quantity * UnitPrice;
+    }
+
+    private sealed record PaymentViewModel(
+        string Method,
+        decimal Amount,
+        string Time,
+        string Icon);
+
+    private readonly List<OrderLineViewModel> _lines =
+    [
+        new(1, "Margherita", 2, 7.50m, null, LineStatus.Served),
+        new(2, "Diavola", 1, 9.00m, "Ben cotta", LineStatus.Preparing),
+        new(3, "Coca Cola", 1, 3.00m, null, LineStatus.Ready),
+        new(4, "Patatine fritte", 1, 4.00m, "Senza sale", LineStatus.Cancelled)
+    ];
+
+    private readonly List<PaymentViewModel> _payments =
+    [
+        new("Contanti", 10.00m, "20:55", "bi-cash"),
+        new("Carta di credito", 5.00m, "21:10", "bi-credit-card")
+    ];
+
+    private decimal OrderTotal =>
+        _lines
+            .Where(l => l.Status != LineStatus.Cancelled)
+            .Sum(l => l.Total);
+
+    private decimal TotalPaid =>
+        _payments.Sum(p => p.Amount);
+
+    private decimal Balance =>
+        OrderTotal - TotalPaid;
+
+    private static string GetStatusLabel(LineStatus status) =>
+        status switch
+        {
+            LineStatus.Pending => "In attesa",
+            LineStatus.Preparing => "In preparazione",
+            LineStatus.Ready => "Pronta",
+            LineStatus.Served => "Servita",
+            LineStatus.Cancelled => "Annullata",
+            _ => string.Empty
+        };
+
+    private static string GetStatusClass(LineStatus status) =>
+        status switch
+        {
+            LineStatus.Pending => "line-status-pending",
+            LineStatus.Preparing => "line-status-preparing",
+            LineStatus.Ready => "line-status-ready",
+            LineStatus.Served => "line-status-served",
+            LineStatus.Cancelled => "line-status-cancelled",
+            _ => string.Empty
+        };
+}

@@ -1,0 +1,232 @@
+﻿@page "/tables"
+
+<PageTitle>IAL's Pizza | Tavoli</PageTitle>
+
+<div class="tables-page">
+
+    <div class="tables-heading">
+        <div>
+            <p>Monitora la disponibilità e gli ordini dei tavoli.</p>
+        </div>
+    </div>
+
+    <div class="tables-summary">
+
+        <div class="summary-card">
+            <div class="summary-icon summary-total">
+                <i class="bi bi-grid-3x3-gap"></i>
+            </div>
+            <div>
+                <span>Totale tavoli</span>
+                <strong>@_tables.Count</strong>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-icon summary-free">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div>
+                <span>Disponibili</span>
+                <strong>@FreeTablesCount</strong>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-icon summary-occupied">
+                <i class="bi bi-people"></i>
+            </div>
+            <div>
+                <span>Occupati</span>
+                <strong>@OccupiedTablesCount</strong>
+            </div>
+        </div>
+
+    </div>
+
+    <section class="tables-section">
+
+        <div class="tables-section-heading">
+            <div>
+                <h2>Elenco tavoli</h2>
+                <span>Seleziona un filtro per visualizzare i tavoli.</span>
+            </div>
+
+            <div class="table-filters">
+                <button class="@GetFilterClass(TableFilter.All)"
+                        @onclick="() => SetFilter(TableFilter.All)">
+                    Tutti
+                    <span>@_tables.Count</span>
+                </button>
+
+                <button class="@GetFilterClass(TableFilter.Free)"
+                        @onclick="() => SetFilter(TableFilter.Free)">
+                    Liberi
+                    <span>@FreeTablesCount</span>
+                </button>
+
+                <button class="@GetFilterClass(TableFilter.Occupied)"
+                        @onclick="() => SetFilter(TableFilter.Occupied)">
+                    Occupati
+                    <span>@OccupiedTablesCount</span>
+                </button>
+            </div>
+        </div>
+
+        <div class="tables-grid">
+
+            @foreach (var table in FilteredTables)
+            {
+                <a href="@(table.IsOccupied
+                    ? $"/orders/{table.OrderId}"
+                    : $"/orders/new?tableId={table.TableId}")"
+                    class="table-card @(table.IsOccupied ? "occupied" : "free")">
+
+                    <div class="table-card-header">
+                        <div class="table-number">
+                            <i class="bi bi-grid"></i>
+                            <strong>@table.TableCode</strong>
+                        </div>
+
+                        <span class="table-status @(table.IsOccupied ? "status-occupied" : "status-free")">
+                            @(table.IsOccupied ? "Occupato" : "Libero")
+                        </span>
+                    </div>
+
+                    <div class="table-card-body">
+
+                        @if (table.IsOccupied)
+                        {
+                            <div class="table-order-icon occupied-icon">
+                                <i class="bi bi-receipt"></i>
+                            </div>
+
+                            <div class="table-order-info">
+                                <span>Ordine</span>
+                                <strong>#@table.OrderId</strong>
+                            </div>
+
+                            <div class="table-order-details">
+                                <span>
+                                    <i class="bi bi-egg-fried"></i>
+                                    @table.DishCount portate
+                                </span>
+
+                                <span>
+                                    <i class="bi bi-clock"></i>
+                                    @table.OpenedAt
+                                </span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="table-order-icon free-icon">
+                                <i class="bi bi-check2-circle"></i>
+                            </div>
+
+                            <div class="table-free-info">
+                                <strong>Tavolo disponibile</strong>
+                                <span>Pronto per un nuovo ordine</span>
+                            </div>
+                        }
+
+                    </div>
+
+                    <div class="table-card-footer">
+                        @if (table.IsOccupied)
+                        {
+                            <span>Visualizza ordine</span>
+                            <i class="bi bi-arrow-right"></i>
+                        }
+                        else
+                        {
+                            <span>Apri nuovo ordine</span>
+                            <i class="bi bi-plus-circle"></i>
+                        }
+                    </div>
+
+                </a>
+            }
+
+        </div>
+
+        @if (!FilteredTables.Any())
+        {
+            <div class="tables-empty">
+                <i class="bi bi-inbox"></i>
+                <strong>Nessun tavolo trovato</strong>
+                <span>Non ci sono tavoli in questa categoria.</span>
+            </div>
+        }
+
+    </section>
+
+</div>
+
+@code {
+
+    private enum TableFilter
+    {
+        All,
+        Free,
+        Occupied
+    }
+
+    private TableFilter _currentFilter = TableFilter.All;
+
+    private readonly List<TableViewModel> _tables =
+    [
+        new(1, "Tavolo 1"),
+        new(2, "Tavolo 2", 102, 3, "20:15"),
+        new(3, "Tavolo 3"),
+        new(4, "Tavolo 4", 104, 2, "20:32"),
+        new(5, "Tavolo 5", 105, 4, "20:40"),
+        new(6, "Tavolo 6"),
+        new(7, "Tavolo 7", 107, 2, "20:48"),
+        new(8, "Tavolo 8"),
+        new(9, "Tavolo 9"),
+        new(10, "Tavolo 10", 110, 3, "21:02"),
+        new(11, "Tavolo 11"),
+        new(12, "Tavolo 12")
+    ];
+
+    private int FreeTablesCount =>
+        _tables.Count(t => !t.IsOccupied);
+
+    private int OccupiedTablesCount =>
+        _tables.Count(t => t.IsOccupied);
+
+    private IEnumerable<TableViewModel> FilteredTables =>
+        _currentFilter switch
+        {
+            TableFilter.Free =>
+                _tables.Where(t => !t.IsOccupied),
+
+            TableFilter.Occupied =>
+                _tables.Where(t => t.IsOccupied),
+
+            _ => _tables
+        };
+
+    private void SetFilter(TableFilter filter)
+    {
+        _currentFilter = filter;
+    }
+
+    private string GetFilterClass(TableFilter filter)
+    {
+        return _currentFilter == filter
+            ? "filter-button active"
+            : "filter-button";
+    }
+
+    private sealed record TableViewModel(
+        int TableId,
+        string TableCode,
+        int? OrderId = null,
+        int DishCount = 0,
+        string? OpenedAt = null)
+    {
+        public bool IsOccupied => OrderId.HasValue;
+    }
+}

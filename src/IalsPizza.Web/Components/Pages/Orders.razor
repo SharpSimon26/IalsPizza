@@ -1,0 +1,258 @@
+﻿@page "/orders"
+
+<PageTitle>IAL's Pizza | Ordini</PageTitle>
+
+<div class="orders-page">
+
+    <div class="orders-heading">
+        <div>
+            <p>Monitora gli ordini attivi e lo stato delle portate.</p>
+        </div>
+
+        <div class="orders-active-count">
+            <i class="bi bi-receipt"></i>
+            <strong>@_orders.Count</strong>
+            <span>ordini attivi</span>
+        </div>
+    </div>
+
+    <div class="orders-summary">
+
+        <div class="summary-card">
+            <div class="summary-icon summary-pending">
+                <i class="bi bi-hourglass-split"></i>
+            </div>
+            <div>
+                <span>In attesa</span>
+                <strong>@CountByStatus(OrderStatus.Pending)</strong>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-icon summary-preparing">
+                <i class="bi bi-fire"></i>
+            </div>
+            <div>
+                <span>In preparazione</span>
+                <strong>@CountByStatus(OrderStatus.Preparing)</strong>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-icon summary-ready">
+                <i class="bi bi-check2-circle"></i>
+            </div>
+            <div>
+                <span>Pronti</span>
+                <strong>@CountByStatus(OrderStatus.Ready)</strong>
+            </div>
+        </div>
+
+        <div class="summary-card">
+            <div class="summary-icon summary-to-serve">
+                <i class="bi bi-bell"></i>
+            </div>
+            <div>
+                <span>Da servire</span>
+                <strong>@CountByStatus(OrderStatus.ToServe)</strong>
+            </div>
+        </div>
+
+    </div>
+
+    <section class="orders-section">
+
+        <div class="orders-section-heading">
+            <div>
+                <h2>Ordini in corso</h2>
+                <span>Seleziona uno stato per filtrare gli ordini.</span>
+            </div>
+
+            <div class="order-filters">
+                <button class="@GetFilterClass(OrderStatusFilter.All)"
+                        @onclick="() => SetFilter(OrderStatusFilter.All)">
+                    Tutti
+                    <span>@_orders.Count</span>
+                </button>
+
+                <button class="@GetFilterClass(OrderStatusFilter.Pending)"
+                        @onclick="() => SetFilter(OrderStatusFilter.Pending)">
+                    In attesa
+                    <span>@CountByStatus(OrderStatus.Pending)</span>
+                </button>
+
+                <button class="@GetFilterClass(OrderStatusFilter.Preparing)"
+                        @onclick="() => SetFilter(OrderStatusFilter.Preparing)">
+                    In preparazione
+                    <span>@CountByStatus(OrderStatus.Preparing)</span>
+                </button>
+
+                <button class="@GetFilterClass(OrderStatusFilter.Ready)"
+                        @onclick="() => SetFilter(OrderStatusFilter.Ready)">
+                    Pronti
+                    <span>@CountByStatus(OrderStatus.Ready)</span>
+                </button>
+
+                <button class="@GetFilterClass(OrderStatusFilter.ToServe)"
+                        @onclick="() => SetFilter(OrderStatusFilter.ToServe)">
+                    Da servire
+                    <span>@CountByStatus(OrderStatus.ToServe)</span>
+                </button>
+            </div>            
+        </div>
+
+        <div class="orders-list">
+
+            @foreach (var order in FilteredOrders)
+            {
+                <a href="@($"/orders/{order.OrderId}")" 
+                         class="order-card">
+                    <div class="order-card-main">
+                        <div class="order-card-heading">
+                            <div class="order-number">
+                                <strong>#@order.OrderId</strong>
+                                <span>@order.TableCode</span>
+                            </div>
+                            <span class="order-status @GetStatusClass(order.Status)">
+                                @GetStatusLabel(order.Status)
+                            </span>
+                        </div>
+                        <div class="order-card-details">
+                            <span>
+                                <i class="bi bi-clock"></i>
+                                @order.OpenedAt
+                            </span>
+                            <span>
+                                <i class="bi bi-egg-fried"></i>
+                                @order.DishCount @(order.DishCount == 1 ? "portata" : "portate")
+                            </span>
+                        </div>
+                    </div>
+                    <div class="order-card-footer">
+                        <span class="order-status-description">
+                            @GetStatusDescription(order.Status)
+                        </span>
+                        <span class="order-detail-label">
+                            Dettaglio ordine
+                            <i class="bi bi-arrow-right"></i>
+                        </span>
+                    </div>
+                </a>
+            }
+
+        </div>
+
+        @if (!FilteredOrders.Any())
+        {
+            <div class="orders-empty">
+                <i class="bi bi-inbox"></i>
+                <strong>Nessun ordine trovato</strong>
+                <span>Non ci sono ordini in questa categoria.</span>
+            </div>
+        }
+
+    </section>
+
+</div>
+
+@code {
+
+    private enum OrderStatus
+    {
+        Pending,
+        Preparing,
+        Ready,
+        ToServe
+    }
+
+    private enum OrderStatusFilter
+    {
+        All,
+        Pending,
+        Preparing,
+        Ready,
+        ToServe
+    }
+
+    private OrderStatusFilter _currentFilter = OrderStatusFilter.All;
+
+    private readonly List<OrderViewModel> _orders =
+    [
+        new(110, "Tavolo 10", 3, "21:02", OrderStatus.Pending),
+        new(109, "Tavolo 9", 2, "20:58", OrderStatus.ToServe),
+        new(107, "Tavolo 7", 4, "20:48", OrderStatus.Pending),
+        new(105, "Tavolo 5", 2, "20:40", OrderStatus.Ready),
+        new(104, "Tavolo 4", 3, "20:32", OrderStatus.Preparing),
+        new(103, "Tavolo 3", 2, "20:25", OrderStatus.Preparing),
+        new(102, "Tavolo 2", 3, "20:15", OrderStatus.Ready),
+        new(101, "Tavolo 1", 2, "20:02", OrderStatus.Preparing)
+    ];
+
+    private IEnumerable<OrderViewModel> FilteredOrders =>
+        _currentFilter switch
+        {
+            OrderStatusFilter.Pending =>
+                _orders.Where(o => o.Status == OrderStatus.Pending),
+
+            OrderStatusFilter.Preparing =>
+                _orders.Where(o => o.Status == OrderStatus.Preparing),
+
+            OrderStatusFilter.Ready =>
+                _orders.Where(o => o.Status == OrderStatus.Ready),
+
+            OrderStatusFilter.ToServe =>
+                _orders.Where(o => o.Status == OrderStatus.ToServe),
+
+            _ => _orders
+        };
+
+    private int CountByStatus(OrderStatus status) =>
+        _orders.Count(o => o.Status == status);
+
+    private void SetFilter(OrderStatusFilter filter)
+    {
+        _currentFilter = filter;
+    }
+
+    private string GetFilterClass(OrderStatusFilter filter) =>
+        _currentFilter == filter
+            ? "filter-button active"
+            : "filter-button";
+
+    private static string GetStatusLabel(OrderStatus status) =>
+        status switch
+        {
+            OrderStatus.Pending => "In attesa",
+            OrderStatus.Preparing => "In preparazione",
+            OrderStatus.Ready => "Pronto",
+            OrderStatus.ToServe => "Da servire",
+            _ => "Sconosciuto"
+        };
+
+    private static string GetStatusClass(OrderStatus status) =>
+        status switch
+        {
+            OrderStatus.Pending => "status-pending",
+            OrderStatus.Preparing => "status-preparing",
+            OrderStatus.Ready => "status-ready",
+            OrderStatus.ToServe => "status-to-serve",
+            _ => string.Empty
+        };
+
+    private static string GetStatusDescription(OrderStatus status) =>
+        status switch
+        {
+            OrderStatus.Pending => "In attesa di preparazione",
+            OrderStatus.Preparing => "Preparazione in corso",
+            OrderStatus.Ready => "Portate pronte",
+            OrderStatus.ToServe => "In attesa di essere servito",
+            _ => string.Empty
+        };
+
+    private sealed record OrderViewModel(
+        int OrderId,
+        string TableCode,
+        int DishCount,
+        string OpenedAt,
+        OrderStatus Status);
+}

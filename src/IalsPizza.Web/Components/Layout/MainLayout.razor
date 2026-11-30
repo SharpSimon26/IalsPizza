@@ -1,23 +1,133 @@
 ﻿@inherits LayoutComponentBase
+@implements IDisposable
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
 
-<div class="page">
-    <div class="sidebar">
+<div class="app-layout">
+    <aside class="app-sidebar">
         <NavMenu />
-    </div>
+    </aside>
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
+    <main class="app-main">
+        <header class="app-header">
+            <div class="header-title">
+                <span>IAL's Pizza</span>
+                <span class="header-separator">/</span>
+                <strong>@_pageTitle</strong>
+            </div>
 
-        <article class="content px-4">
+            <div class="header-actions">
+                <button class="theme-toggle"
+                        type="button"
+                        title="@(_isDarkMode ? "Attiva tema chiaro" : "Attiva tema scuro")"
+                        aria-label="@(_isDarkMode ? "Attiva tema chiaro" : "Attiva tema scuro")"
+                        @onclick="ToggleTheme">
+                    <i class="bi @(_isDarkMode ? "bi-sun" : "bi-moon-stars")"></i>
+                </button>
+            </div>
+        </header>
+
+        <section class="app-content">
             @Body
-        </article>
+        </section>
     </main>
+    <nav class="mobile-nav">
+        <NavLink href="/" Match="NavLinkMatch.All">
+            <i class="bi bi-grid-1x2-fill"></i>
+            <span>Home</span>
+        </NavLink>
+
+        <NavLink href="/orders">
+            <i class="bi bi-receipt"></i>
+            <span>Ordini</span>
+        </NavLink>
+
+        <NavLink href="/tables">
+            <i class="bi bi-grid-3x3-gap"></i>
+            <span>Tavoli</span>
+        </NavLink>
+
+        <NavLink href="/menu">
+            <i class="bi bi-journal-richtext"></i>
+            <span>Menu</span>
+        </NavLink>
+    </nav>
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
+    Si è verificato un errore.
+    <a href="." class="reload">Ricarica</a>
     <span class="dismiss">🗙</span>
 </div>
+
+@code {
+    private string _pageTitle = "Dashboard";
+    private bool _isDarkMode;
+
+    protected override void OnInitialized()
+    {
+        UpdatePageTitle();
+        Navigation.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(
+        object? sender,
+        LocationChangedEventArgs args)
+    {
+        _ = InvokeAsync(() =>
+        {
+            UpdatePageTitle();
+            StateHasChanged();
+        });
+    }
+
+    private void UpdatePageTitle()
+    {
+        var path = Navigation
+            .ToBaseRelativePath(Navigation.Uri)
+            .Split('?', '#')[0]
+            .TrimEnd('/');
+
+        _pageTitle = path switch
+        {
+            "" => "Dashboard",
+            "orders" => "Ordini",
+            "tables" => "Tavoli",
+            "menu" => "Menu",
+            "history" => "Storico",
+            _ when path.StartsWith("orders/") => "Dettaglio ordine",
+            _ => "IAL's Pizza"
+        };
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var theme = await JS.InvokeAsync<string>(
+                "ialsPizzaTheme.get");
+
+            _isDarkMode = theme == "dark";
+
+            await JS.InvokeVoidAsync(
+                "ialsPizzaTheme.set", theme);
+
+            StateHasChanged();
+        }
+    }
+
+    private async Task ToggleTheme()
+    {
+        _isDarkMode = !_isDarkMode;
+
+        var theme = _isDarkMode ? "dark" : "light";
+
+        await JS.InvokeVoidAsync(
+            "ialsPizzaTheme.set", theme);
+    }
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+}

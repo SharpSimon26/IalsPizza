@@ -1,7 +1,197 @@
 ﻿@page "/"
 
-<PageTitle>Home</PageTitle>
+<PageTitle>IAL's Pizza | Dashboard</PageTitle>
 
-<h1>Hello, world!</h1>
+<div class="dashboard">
 
-Welcome to your new app.
+    <div class="dashboard-heading">
+        <div>
+            <p>Panoramica dell'attività del ristorante</p>
+        </div>
+
+        <div class="dashboard-date">
+            <i class="bi bi-calendar3"></i>
+            @DateTime.Now.ToString("dddd dd MMMM yyyy")
+        </div>
+    </div>
+
+    @* Indicatori principali *@
+    <div class="dashboard-stats">
+
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-orders">
+                <i class="bi bi-receipt"></i>
+            </div>
+            <div class="stat-info">
+                <span>Ordini aperti</span>
+                <strong>8</strong>
+                <small>Ordini in corso</small>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-tables">
+                <i class="bi bi-grid-3x3-gap"></i>
+            </div>
+            <div class="stat-info">
+                <span>Tavoli occupati</span>
+                <strong>6 <small>/ 12</small></strong>
+                <small>50% di occupazione</small>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-preparing">
+                <i class="bi bi-fire"></i>
+            </div>
+            <div class="stat-info">
+                <span>In preparazione</span>
+                <strong>4</strong>
+                <small>Portate in lavorazione</small>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon stat-icon-ready">
+                <i class="bi bi-bell"></i>
+            </div>
+            <div class="stat-info">
+                <span>Da servire</span>
+                <strong>2</strong>
+                <small>Portate pronte</small>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="dashboard-content">
+
+        @* Ordini recenti *@
+        <section class="dashboard-panel recent-orders">
+
+            <div class="panel-heading">
+                <div>
+                    <h2>Ordini recenti</h2>
+                    <p>Situazione degli ultimi ordini</p>
+                </div>
+
+                <a href="/orders" class="panel-link">
+                    Tutti gli ordini
+                    <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+
+            <div class="orders-list">
+
+                <div class="order-item">
+                    <div class="order-number">
+                        <strong>#104</strong>
+                        <span>Tavolo 3</span>  
+                    </div>
+                    <div class="order-details">
+                        <i class="bi bi-fork-knife"></i>
+                        <strong>2 portate</strong>
+                        <span>Ore 20:35</span>
+                    </div>  
+                    <span class="order-status status-preparing">
+                        In preparazione
+                    </span>
+                </div>
+
+                <div class="order-item">
+                    <div class="order-number">
+                        <strong>#103</strong>
+                        <span>Tavolo 7</span>
+                    </div>
+                    <div class="order-details">
+                        <i class="bi bi-fork-knife"></i>
+                        <strong>3 portate</strong>
+                        <span>Ore 20:28</span>
+                    </div> 
+                    <span class="order-status status-ready">
+                        Da servire
+                    </span>
+                </div>
+
+                <div class="order-item">
+                    <div class="order-number">
+                        <strong>#102</strong>
+                        <span>Tavolo 2</span>
+                    </div>
+                    <div class="order-details">
+                        <i class="bi bi-fork-knife"></i>
+                        <strong>4 portate</strong>
+                        <span>Ore 20:15</span>
+                    </div>
+                    <span class="order-status status-pending">
+                        In attesa
+                    </span>
+                </div>
+
+                <div class="order-item">
+                    <div class="order-number">
+                        <strong>#101</strong>
+                        <span>Tavolo 5</span>
+                    </div>
+                    <div class="order-details">
+                        <i class="bi bi-fork-knife"></i>
+                        <strong>2 portate</strong>
+                        <span>Ore 20:02</span>
+                    </div>                    
+                    <span class="order-status status-preparing">
+                        In preparazione
+                    </span>
+                </div>
+
+            </div>
+
+        </section>
+
+        @* Azioni rapide *@
+        <section class="dashboard-panel quick-actions">
+
+            <div class="panel-heading">
+                <div>
+                    <h2>Azioni rapide</h2>
+                    <p>Accesso alle funzioni principali</p>
+                </div>
+            </div>
+
+            <a href="/tables" class="quick-action">
+                <div class="quick-action-icon">
+                    <i class="bi bi-plus-circle"></i>
+                </div>
+                <div>
+                    <strong>Nuovo ordine</strong>
+                    <span>Apri un ordine per un tavolo</span>
+                </div>
+                <i class="bi bi-chevron-right"></i>
+            </a>
+
+            <a href="/orders" class="quick-action">
+                <div class="quick-action-icon">
+                    <i class="bi bi-receipt"></i>
+                </div>
+                <div>
+                    <strong>Gestisci ordini</strong>
+                    <span>Consulta gli ordini attivi</span>
+                </div>
+                <i class="bi bi-chevron-right"></i>
+            </a>
+
+            <a href="/menu" class="quick-action">
+                <div class="quick-action-icon">
+                    <i class="bi bi-journal-richtext"></i>
+                </div>
+                <div>
+                    <strong>Gestisci menu</strong>
+                    <span>Piatti e ingredienti</span>
+                </div>
+                <i class="bi bi-chevron-right"></i>
+            </a>
+
+        </section>
+
+    </div>
+
+</div>

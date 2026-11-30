@@ -1,0 +1,456 @@
+.orders-page {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+}
+
+/* Intestazione */
+
+.orders-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.orders-heading h1 {
+    margin: 0 0 5px;
+    color: var(--app-text);
+    font-size: 1.45rem;
+    font-weight: 700;
+}
+
+.orders-heading p {
+    margin: 0;
+    color: var(--app-muted);
+    font-size: .9rem;
+}
+
+.orders-active-count {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 13px;
+    border: 1px solid var(--app-border);
+    border-radius: 9px;
+    background: var(--app-surface);
+    color: var(--app-muted);
+    font-size: .8rem;
+}
+
+.orders-active-count i {
+    color: var(--accent);
+    font-size: 1rem;
+}
+
+.orders-active-count strong {
+    color: var(--app-text);
+    font-size: .95rem;
+}
+
+/* Riepilogo */
+
+.orders-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.summary-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: 12px;
+}
+
+.summary-icon {
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 11px;
+    font-size: 1.3rem;
+}
+
+.summary-card span {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--app-muted);
+    font-size: .8rem;
+}
+
+.summary-card strong {
+    color: var(--app-text);
+    font-size: 1.45rem;
+    font-weight: 700;
+}
+
+.summary-pending {
+    background: var(--stat-orders-bg);
+    color: var(--stat-orders-color);
+}
+
+.summary-preparing {
+    background: var(--stat-preparing-bg);
+    color: var(--stat-preparing-color);
+}
+
+.summary-ready {
+    background: var(--stat-tables-bg);
+    color: var(--stat-tables-color);
+}
+
+.summary-to-serve {
+    background: var(--stat-ready-bg);
+    color: var(--stat-ready-color);
+}
+
+/* Sezione ordini */
+
+.orders-section {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.orders-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.orders-section-heading h2 {
+    margin: 0 0 5px;
+    color: var(--app-text);
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+
+/* Filtri */
+
+.order-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Elenco */
+
+.orders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* Scheda ordine */
+
+.order-card {
+    display: flex;
+    flex-direction: column;
+    padding: 18px 20px;
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: 12px;
+    color: var(--app-text);
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color .2s ease, transform .2s ease;
+}
+
+.order-card:hover {
+    color: var(--app-text);
+    text-decoration: none;
+    border-color: var(--accent);
+    transform: translateY(-1px);
+}
+
+.order-card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.order-card-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.order-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.order-number {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.order-number strong {
+    color: var(--app-text);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.order-number span {
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: var(--app-bg);
+    color: var(--app-muted);
+    font-size: .75rem;
+    font-weight: 500;
+}
+
+.order-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: .72rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-pending {
+    background: var(--status-pending-bg);
+    color: var(--status-pending-color);
+}
+
+.status-preparing {
+    background: var(--status-preparing-bg);
+    color: var(--status-preparing-color);
+}
+
+.status-ready {
+    background: var(--status-ready-bg);
+    color: var(--status-ready-color);
+}
+
+.status-to-serve {
+    background: var(--stat-ready-bg);
+    color: var(--stat-ready-color);
+}
+
+/* Dettagli ordine */
+
+.order-card-details {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    color: var(--app-muted);
+}
+
+.order-card-details span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: .8rem;
+}
+
+.order-card-details i {
+    font-size: .95rem;
+}
+
+/* Footer */
+
+.order-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 16px;
+    padding-top: 13px;
+    border-top: 1px solid var(--app-border);
+}
+
+.order-status-description {
+    color: var(--app-muted);
+    font-size: .76rem;
+}
+
+.order-detail-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--accent-hover);
+    font-size: .78rem;
+    font-weight: 600;
+}
+
+/* Nessun risultato */
+
+.orders-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 45px 20px;
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: 12px;
+    color: var(--app-muted);
+    text-align: center;
+}
+
+.orders-empty i {
+    font-size: 2rem;
+}
+
+.orders-empty strong {
+    color: var(--app-text);
+}
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+    .orders-summary {
+        gap: 12px;
+    }
+
+    .summary-card {
+        gap: 10px;
+        padding: 15px;
+    }
+
+    .summary-icon {
+        width: 40px;
+        height: 40px;
+    }
+}
+
+@media (max-width: 768px) {
+    .orders-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .orders-page {
+        gap: 22px;
+    }
+
+    .order-card {
+        padding: 16px;
+    }
+
+    .orders-section-heading > div:first-child
+    {
+        display: none;
+    }
+}
+
+@media (max-width: 576px) {
+    .orders-heading h1 {
+        font-size: 1.25rem;
+    }
+
+    .orders-heading p {
+        font-size: .82rem;
+    }
+
+    .orders-active-count {
+        gap: 6px;
+        padding: 8px;
+        font-size: .7rem;
+    }
+
+    .orders-active-count i {
+        font-size: .9rem;
+    }
+
+    .orders-active-count strong {
+        font-size: .85rem;
+    }
+
+    .summary-card {
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .summary-icon {
+        width: 36px;
+        height: 36px;
+        font-size: 1.05rem;
+    }
+
+    .summary-card span {
+        font-size: .72rem;
+    }
+
+    .summary-card strong {
+        font-size: 1.2rem;
+    }
+
+    .orders-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 13px;
+    }
+
+    .order-filters {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: 100%;
+    }
+
+    .order-filter {
+        justify-content: center;
+        padding: 9px 5px;
+        font-size: .74rem;
+    }
+
+    .order-card {
+        padding: 14px;
+    }
+
+    .order-card-main {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 13px;
+    }
+
+    .order-card-heading {
+        width: 100%;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .order-number {
+        gap: 8px;
+    }
+
+    .order-number strong {
+        font-size: .92rem;
+    }
+
+    .order-status {
+        padding: 5px 8px;
+        font-size: .67rem;
+    }
+
+    .order-card-details {
+        gap: 15px;
+    }
+
+    .order-card-details span {
+        font-size: .75rem;
+    }
+
+    .order-card-footer {
+        margin-top: 13px;
+        padding-top: 11px;
+    }
+
+    .order-status-description,
+    .order-detail-label {
+        font-size: .7rem;
+    }
+}
