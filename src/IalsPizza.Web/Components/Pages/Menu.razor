@@ -1,4 +1,5 @@
 ﻿@page "/menu"
+@using IalsPizza.Application.Models
 
 <PageTitle>IAL's Pizza | Menu</PageTitle>
 
@@ -282,12 +283,26 @@
 
     private readonly List<DishViewModel> _dishes =
     [
-        new(1, "Margherita", "La pizza classica con pomodoro, mozzarella e basilico.",
-            7.50m, true, ["Pomodoro", "Mozzarella", "Basilico"], "bi-egg-fried"),
+        new DishViewModel { 
+            DishId = 1, 
+            DishName = "Margherita", 
+            Description = "La pizza classica con pomodoro, mozzarella e basilico.",
+            UnitPrice = 7.50m, 
+            IsAvailable = true, 
+            Ingredients = new string[] { "Pomodoro", "Mozzarella", "Basilico" }, 
+            Icon = "bi-egg-fried"
+        },
 
-        new(2, "Marinara", "Una pizza semplice e ricca di sapore.",
-            6.50m, true, ["Pomodoro", "Aglio", "Origano"], "bi-egg-fried"),
-
+        new DishViewModel {
+            DishId = 2, 
+            DishName = "Marinara", 
+            Description = "Una pizza semplice e ricca di sapore.",
+            UnitPrice = 6.50m, 
+            IsAvailable = true, 
+            Ingredients = new string[] { "Pomodoro", "Aglio", "Origano" },
+            Icon = "bi-egg-fried"
+        },
+/*
         new(3, "Diavola", "Pizza dal gusto deciso con salame piccante.",
             9.00m, true, ["Pomodoro", "Mozzarella", "Salame piccante"], "bi-egg-fried"),
 
@@ -305,6 +320,7 @@
 
         new(8, "Tiramisù", "Dolce al cucchiaio con caffè e mascarpone.",
             5.00m, false, ["Mascarpone", "Caffè", "Savoiardi", "Cacao"], "bi-cake2")
+*/
     ];
 
     private int AvailableDishesCount =>
@@ -336,16 +352,6 @@
             ? "filter-button active"
             : "filter-button";
     }
-
-    private sealed record DishViewModel(
-        int DishId,
-        string DishName,
-        string Description,
-        decimal UnitPrice,
-        bool IsAvailable,
-        string[] Ingredients,
-        string Icon);
-
 
     @* Drawer *@
     private bool _isDrawerOpen;
@@ -440,29 +446,20 @@
             _ => "bi-journal-richtext"
         };
 
-        var dish = new DishViewModel(
-            _dishes.Max(d => d.DishId) + 1,
-            _newDish.DishName.Trim(),
-            _newDish.Description.Trim(),
-            _newDish.UnitPrice,
-            _newDish.IsAvailable,
-            _newDish.Ingredients.ToArray(),
-            icon
-        );
+        var dish = new DishViewModel
+        {
+            DishId = _dishes.Max(d => d.DishId) + 1,
+            DishName = _newDish.DishName.Trim(),
+            Description = _newDish.Description.Trim(),
+            UnitPrice = _newDish.UnitPrice,
+            IsAvailable = _newDish.IsAvailable,
+            Ingredients = _newDish.Ingredients.ToArray(),
+            Icon = icon
+        };
 
         _dishes.Add(dish);
 
         _currentFilter = DishFilter.All;
         CloseDrawer();
-    }
-
-    private sealed class NewDishModel
-    {
-        public string DishName { get; set; } = string.Empty;
-        public string Description { get; set; } = string.Empty;
-        public string Category { get; set; } = string.Empty;
-        public decimal UnitPrice { get; set; }
-        public bool IsAvailable { get; set; } = true;
-        public List<string> Ingredients { get; set; } = [];
     }
 }

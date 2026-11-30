@@ -11,6 +11,8 @@ public static class ServiceCollectionExtensions
         // Registrazione dei repository che accedono al database
         services.AddSingleton<IDbConnectionFactory, DbConnectionFactory>();
 
+        services.AddScoped<IDishCategoryRepository, DishCategoryRepository>();
+        services.AddScoped<IDishRepository, DishRepository>();
         services.AddScoped<IIngredientRepository, IngredientRepository>();
 
         return services;

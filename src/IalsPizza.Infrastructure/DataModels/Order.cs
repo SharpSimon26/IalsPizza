@@ -1,4 +1,4 @@
-namespace IalsPizza.Domain.Entities;
+namespace IalsPizza.Infrastructure.DataModels;
 
 public class Order
 {
