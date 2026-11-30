@@ -1,4 +1,4 @@
-# Corso Gestione DB
+# Progetto IAL's Pizza
 
 Progetto per la realizzazione di un software di gestione ordini ai tavoli per un ristorante, scritto in C#
 
