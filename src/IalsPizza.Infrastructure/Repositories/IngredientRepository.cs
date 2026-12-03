@@ -22,20 +22,17 @@ public class IngredientRepository : AbstractRepository, IIngredientRepository
             where IngredientID = @IngredientID;
             """;
 
-        // Mappa il risultato SQL sul record privato (non su Ingredient!)
         var row = await conn.QuerySingleOrDefaultAsync<IngredientRow>(
             new CommandDefinition(
                 sql, 
                 new { IngredientID = ingredientId },
                 cancellationToken: cancellationToken));
 
-        // Se non esiste sul DB, restituisce null
         if (row is null)
         {
             return null;
         }
 
-        // Ricostruisce l'entità di Dominio usando Rehydrate
         return Ingredient.Rehydrate(row.IngredientID, row.IngredientName);
     }
 
@@ -107,7 +104,5 @@ public class IngredientRepository : AbstractRepository, IIngredientRepository
             ));
     }
 
-    // Record privato visibile SOLO dentro questo repository.
-    // I nomi dei parametri coincidono esattamente con le colonne della SELECT.
     private sealed record IngredientRow(int IngredientID, string IngredientName);
 }
