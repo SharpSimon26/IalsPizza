@@ -1,0 +1,52 @@
+using IalsPizza.Domain.Utilities;
+
+namespace IalsPizza.Domain.Entities;
+
+public partial class Ingredient
+{
+    public Ingredient(string ingredientName)
+    {
+        if (string.IsNullOrWhiteSpace(ingredientName))
+        {
+            throw new ArgumentException("Il nome dell'ingrediente è obbligatorio.");
+        }
+
+        IngredientName = ingredientName.Capitalize();
+    }
+
+    private Ingredient() { }
+
+    public static Ingredient Rehydrate(int ingredientId, string ingredientName)
+    {
+        return new Ingredient
+        {
+            IngredientID = ingredientId,
+            IngredientName = ingredientName
+        };
+    }
+
+    public void AssignId(int id)
+    {
+        if (IngredientID != 0)
+        {
+            throw new InvalidOperationException("L'ID è già stato assegnato.");
+        }
+            
+        if (id <= 0)
+        {
+            throw new ArgumentException("ID non valido.");
+        }
+
+        IngredientID = id;
+    }
+
+    public void Rename(string newName)
+    {
+        if (string.IsNullOrWhiteSpace(newName))
+        {
+            throw new ArgumentException("Il nuovo nome dell'ingrediente è obbligatorio.");
+        }
+
+        IngredientName = newName.Capitalize();
+    }
+}

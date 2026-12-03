@@ -93,10 +93,22 @@
                             <i class="bi @dish.Icon"></i>
                         </div>
 
-                        <span class="dish-status @(dish.IsAvailable ? "status-available" : "status-unavailable")">
-                            <i class="bi @(dish.IsAvailable ? "bi-check-circle-fill" : "bi-slash-circle-fill")"></i>
-                            @(dish.IsAvailable ? "Disponibile" : "Non disponibile")
-                        </span>
+                        <div class="dish-card-actions">
+
+                            <span class="dish-status @(dish.IsAvailable ? "status-available" : "status-unavailable")">
+                                <i class="bi @(dish.IsAvailable ? "bi-check-circle-fill" : "bi-slash-circle-fill")"></i>
+                                @(dish.IsAvailable ? "Disponibile" : "Non disponibile")
+                            </span>
+
+                            <button type="button"
+                                    class="dish-edit-button"
+                                    title="Modifica piatto"
+                                    aria-label="@($"Modifica {dish.DishName}")"
+                                    @onclick="() => OpenEditDrawer(dish)">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+
+                        </div>
 
                     </div>
 
@@ -113,9 +125,17 @@
                             <span class="ingredients-label">Ingredienti</span>
 
                             <div class="ingredient-list">
-                                @foreach (var ingredient in dish.Ingredients)
+                                @foreach (var ingredientId in dish.Ingredients)
                                 {
-                                    <span class="ingredient-tag">@ingredient</span>
+                                    var ingredient = _availableIngredients
+                                        .FirstOrDefault(i => i.IngredientId == ingredientId);
+
+                                    if (ingredient is not null)
+                                    {
+                                        <span class="ingredient-tag">
+                                            @ingredient.IngredientName
+                                        </span>
+                                    }
                                 }
                             </div>
 
@@ -152,7 +172,7 @@
 
                 <div class="drawer-header">
                     <div>
-                        <h2>Nuovo piatto</h2>
+                        <h2>@(_editingDishId.HasValue ? "Modifica piatto" : "Nuovo piatto")</h2>
                         <span>Inserisci i dettagli del prodotto.</span>
                     </div>
 
@@ -208,7 +228,11 @@
                     </div>
 
                     <div class="form-field">
-                        <label>Ingredienti</label>
+                        <div class="ingredient-heading">
+                            <label>Ingredienti</label>
+                            <span>@_newDish.Ingredients.Count selezionati</span>
+                        </div>
+
                         <span class="form-hint">
                             Seleziona gli ingredienti associati al piatto.
                         </span>
@@ -216,14 +240,17 @@
                         <div class="ingredient-options">
                             @foreach (var ingredient in _availableIngredients)
                             {
-                                <label class="ingredient-option" @key="ingredient">
+                                <label class="ingredient-option" @key="ingredient.IngredientId">
                                     <input type="checkbox"
-                                        checked="@_newDish.Ingredients.Contains(ingredient)"
+                                        checked="@_newDish.Ingredients.Contains(ingredient.IngredientId)"
                                         @onchange="args => ToggleIngredient(
-                                            ingredient,
+                                            ingredient.IngredientId,
                                             args.Value is bool selected && selected)" />
 
-                                    <span>@ingredient</span>
+                                    <span>
+                                        <i class="bi bi-check2"></i>
+                                        @ingredient.IngredientName
+                                    </span>
                                 </label>
                             }
                         </div>
@@ -257,7 +284,7 @@
 
                         <button type="submit" class="drawer-save">
                             <i class="bi bi-check-lg"></i>
-                            Salva piatto
+                            @(_editingDishId.HasValue ? "Salva modifiche" : "Salva piatto")
                         </button>
                     </div>
 
@@ -283,43 +310,46 @@
 
     private readonly List<DishViewModel> _dishes =
     [
-        new DishViewModel { 
-            DishId = 1, 
-            DishName = "Margherita", 
-            Description = "La pizza classica con pomodoro, mozzarella e basilico.",
-            UnitPrice = 7.50m, 
-            IsAvailable = true, 
-            Ingredients = new string[] { "Pomodoro", "Mozzarella", "Basilico" }, 
-            Icon = "bi-egg-fried"
-        },
+        new DishViewModel (
+            DishId: 1, 
+            DishName: "Margherita", 
+            Description: "La pizza classica con pomodoro, mozzarella e basilico.",
+            UnitPrice: 7.50m, 
+            IsAvailable: true, 
+            Ingredients: [1, 2, 3],
+            Category: "Pizze",
+            Icon: "bi-egg-fried"
+        ),
 
-        new DishViewModel {
-            DishId = 2, 
-            DishName = "Marinara", 
-            Description = "Una pizza semplice e ricca di sapore.",
-            UnitPrice = 6.50m, 
-            IsAvailable = true, 
-            Ingredients = new string[] { "Pomodoro", "Aglio", "Origano" },
-            Icon = "bi-egg-fried"
-        },
-/*
+        new DishViewModel (
+            DishId: 2, 
+            DishName: "Marinara", 
+            Description: "Una pizza semplice e ricca di sapore.",
+            UnitPrice: 6.50m, 
+            IsAvailable: true, 
+            Ingredients: [1, 4, 5],
+            Category: "Pizze",
+            Icon: "bi-egg-fried"
+        ),
+
         new(3, "Diavola", "Pizza dal gusto deciso con salame piccante.",
-            9.00m, true, ["Pomodoro", "Mozzarella", "Salame piccante"], "bi-egg-fried"),
+            9.00m, true, [1, 2, 6], "Pizze", "bi-egg-fried"),
 
+/*
         new(4, "Quattro Formaggi", "Una combinazione cremosa di formaggi selezionati.",
-            9.50m, true, ["Mozzarella", "Gorgonzola", "Fontina", "Grana"], "bi-egg-fried"),
+            9.50m, true, ["Mozzarella", "Gorgonzola", "Fontina", "Grana"], "Pizze", "bi-egg-fried"),
 
         new(5, "Capricciosa", "Una pizza ricca con ingredienti della tradizione.",
-            10.00m, false, ["Pomodoro", "Mozzarella", "Prosciutto", "Funghi", "Carciofi"], "bi-egg-fried"),
+            10.00m, false, ["Pomodoro", "Mozzarella", "Prosciutto", "Funghi", "Carciofi"], "Pizze", "bi-egg-fried"),
 
         new(6, "Patatine fritte", "Croccanti patatine fritte, ideali da condividere.",
-            4.00m, true, ["Patate", "Sale"], "bi-basket2"),
+            4.00m, true, ["Patate", "Sale"], "Fritti", "bi-basket2"),
 
         new(7, "Coca Cola", "Bibita analcolica servita fredda.",
-            3.00m, true, ["Acqua", "Zucchero", "Aromi"], "bi-cup-straw"),
+            3.00m, true, ["Acqua", "Zucchero", "Aromi"], "Bevande", "bi-cup-straw"),
 
         new(8, "Tiramisù", "Dolce al cucchiaio con caffè e mascarpone.",
-            5.00m, false, ["Mascarpone", "Caffè", "Savoiardi", "Cacao"], "bi-cake2")
+            5.00m, false, ["Mascarpone", "Caffè", "Savoiardi", "Cacao"], "Dolci", "bi-cake2")
 */
     ];
 
@@ -367,33 +397,58 @@
         "Dolci"
     ];
 
-    private readonly string[] _availableIngredients =
+    private sealed record IngredientViewModel(
+        int IngredientId,
+        string IngredientName);
+
+    private readonly List<IngredientViewModel> _availableIngredients =
     [
-        "Pomodoro",
-        "Mozzarella",
-        "Basilico",
-        "Aglio",
-        "Origano",
-        "Salame piccante",
-        "Prosciutto",
-        "Funghi",
-        "Carciofi",
-        "Patate",
-        "Sale",
-        "Gorgonzola",
-        "Fontina",
-        "Grana",
-        "Mascarpone",
-        "Caffè",
-        "Savoiardi",
-        "Cacao"
+        new(1, "Pomodoro"),
+        new(2, "Mozzarella"),
+        new(3, "Basilico"),
+        new(4, "Aglio"),
+        new(5, "Origano"),
+        new(6, "Salame piccante"),
+        new(7, "Prosciutto"),
+        new(8, "Funghi"),
+        new(9, "Carciofi"),
+        new(10, "Patate"),
+        new(11, "Sale"),
+        new(12, "Gorgonzola"),
+        new(13, "Fontina"),
+        new(14, "Grana"),
+        new(15, "Mascarpone"),
+        new(16, "Caffè"),
+        new(17, "Savoiardi"),
+        new(18, "Cacao")
     ];
 
     private NewDishModel _newDish = new();
 
     private void OpenDrawer()
     {
+        _editingDishId = null;
         _newDish = new NewDishModel();
+        _formError = null;
+        _isDrawerOpen = true;
+    }
+
+    private int? _editingDishId;
+
+    private void OpenEditDrawer(DishViewModel dish)
+    {
+        _editingDishId = dish.DishId;
+
+        _newDish = new NewDishModel
+        {
+            DishName = dish.DishName,
+            Description = dish.Description,
+            Category = dish.Category,
+            UnitPrice = dish.UnitPrice,
+            IsAvailable = dish.IsAvailable,
+            Ingredients = [.. dish.Ingredients]
+        };
+
         _formError = null;
         _isDrawerOpen = true;
     }
@@ -403,16 +458,16 @@
         _isDrawerOpen = false;
     }
 
-    private void ToggleIngredient(string ingredient, bool selected)
+    private void ToggleIngredient(int ingredientId, bool selected)
     {
         if (selected)
         {
-            if (!_newDish.Ingredients.Contains(ingredient))
-                _newDish.Ingredients.Add(ingredient);
+            if (!_newDish.Ingredients.Contains(ingredientId))
+                _newDish.Ingredients.Add(ingredientId);
         }
         else
         {
-            _newDish.Ingredients.Remove(ingredient);
+            _newDish.Ingredients.Remove(ingredientId);
         }
     }
 
@@ -446,20 +501,52 @@
             _ => "bi-journal-richtext"
         };
 
-        var dish = new DishViewModel
+        if (_editingDishId.HasValue)
         {
-            DishId = _dishes.Max(d => d.DishId) + 1,
-            DishName = _newDish.DishName.Trim(),
-            Description = _newDish.Description.Trim(),
-            UnitPrice = _newDish.UnitPrice,
-            IsAvailable = _newDish.IsAvailable,
-            Ingredients = _newDish.Ingredients.ToArray(),
-            Icon = icon
-        };
+            // Modifica di un piatto esistente
+            var index = _dishes.FindIndex(
+                d => d.DishId == _editingDishId.Value);
 
-        _dishes.Add(dish);
+            if (index < 0)
+            {
+                _formError = "Il piatto da modificare non è stato trovato.";
+                return;
+            }
 
-        _currentFilter = DishFilter.All;
+            var existingDish = _dishes[index];
+
+            _dishes[index] = new DishViewModel(
+                existingDish.DishId,
+                _newDish.DishName.Trim(),
+                _newDish.Description.Trim(),
+                _newDish.UnitPrice,
+                _newDish.IsAvailable,
+                _newDish.Ingredients.ToList(),
+                _newDish.Category,
+                icon
+            );
+        }
+        else
+        {
+            // Inserimento di un nuovo piatto
+            var newDish = new DishViewModel(
+                _dishes.Max(d => d.DishId) + 1,
+                _newDish.DishName.Trim(),
+                _newDish.Description.Trim(),
+                _newDish.UnitPrice,
+                _newDish.IsAvailable,
+                _newDish.Ingredients.ToList(),
+                _newDish.Category,
+                icon
+            );
+
+            _dishes.Add(newDish);
+
+            // Mostra il nuovo prodotto anche se era attivo un filtro
+            _currentFilter = DishFilter.All;
+        }
+
+        _editingDishId = null;
         CloseDrawer();
     }
 }

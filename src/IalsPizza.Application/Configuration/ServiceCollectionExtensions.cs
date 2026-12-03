@@ -1,3 +1,4 @@
+using IalsPizza.Application.Interfaces;
 using IalsPizza.Application.Services;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -7,7 +8,7 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
-        services.AddScoped<IDishManager, DishManager>();
+        services.AddScoped<ICategoryApplicationService, CategoryApplicationService>();
 
         return services;
     }

@@ -13,8 +13,11 @@ public class DbConnectionFactory : IDbConnectionFactory
         _connectionString = configuration.GetConnectionString("DefaultConnection")!;
     }
 
-    public IDbConnection CreateConnection()
+    public async Task<IDbConnection> CreateConnectionAsync(CancellationToken cancellationToken = default)
     {
-        return new SqlConnection(_connectionString);
+        var connection =  new SqlConnection(_connectionString);
+        await connection.OpenAsync(cancellationToken);
+
+        return connection;
     }
 }

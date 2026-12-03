@@ -7,5 +7,5 @@ public class NewDishModel
     public string Category { get; set; } = string.Empty;
     public decimal UnitPrice { get; set; }
     public bool IsAvailable { get; set; } = true;
-    public List<string> Ingredients { get; set; } = [];
+    public List<int> Ingredients { get; set; } = [];
 }

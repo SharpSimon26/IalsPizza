@@ -1,3 +1,5 @@
 namespace IalsPizza.Application.DTOs;
 
-public record IngredientDto(int IngredientID, string IngredientName);
+public sealed record IngredientDto(
+    int IngredientID, 
+    string IngredientName);

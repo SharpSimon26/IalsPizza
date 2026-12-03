@@ -4,5 +4,5 @@ namespace IalsPizza.Infrastructure.Database;
 
 public interface IDbConnectionFactory
 {
-    IDbConnection CreateConnection();
+    Task<IDbConnection> CreateConnectionAsync(CancellationToken cancellationToken = default);
 }
