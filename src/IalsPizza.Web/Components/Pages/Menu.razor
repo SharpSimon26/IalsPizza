@@ -212,7 +212,7 @@
                             <option value="">Seleziona una categoria</option>
                             @foreach (var category in _categories)
                             {
-                                <option value="@category">@category</option>
+                                <option value="@category.CategoryId">@category.CategoryName</option>
                             }
                         </select>
                     </div>
@@ -317,7 +317,7 @@
             UnitPrice: 7.50m, 
             IsAvailable: true, 
             Ingredients: [1, 2, 3],
-            Category: "Pizze",
+            Category: 1,
             Icon: "bi-egg-fried"
         ),
 
@@ -328,12 +328,12 @@
             UnitPrice: 6.50m, 
             IsAvailable: true, 
             Ingredients: [1, 4, 5],
-            Category: "Pizze",
+            Category: 1,
             Icon: "bi-egg-fried"
         ),
 
         new(3, "Diavola", "Pizza dal gusto deciso con salame piccante.",
-            9.00m, true, [1, 2, 6], "Pizze", "bi-egg-fried"),
+            9.00m, true, [1, 2, 6], 1, "bi-egg-fried"),
 
 /*
         new(4, "Quattro Formaggi", "Una combinazione cremosa di formaggi selezionati.",
@@ -388,13 +388,17 @@
 
     private string? _formError;
 
-    private readonly string[] _categories =
+    private sealed record CategoryViewModel(
+        int CategoryId,
+        string CategoryName);
+
+    private readonly List<CategoryViewModel> _categories =
     [
-        "Pizze",
-        "Contorni",
-        "Fritti",
-        "Bevande",
-        "Dolci"
+        new(1, "Pizze"),
+        new(2, "Contorni"),
+        new(3, "Bevande"),
+        new(4, "Dolci"),
+        new(5, "Fritti")
     ];
 
     private sealed record IngredientViewModel(
@@ -463,7 +467,9 @@
         if (selected)
         {
             if (!_newDish.Ingredients.Contains(ingredientId))
+            {
                 _newDish.Ingredients.Add(ingredientId);
+            }
         }
         else
         {
@@ -479,7 +485,7 @@
             return;
         }
 
-        if (string.IsNullOrWhiteSpace(_newDish.Category))
+        if (_newDish.Category == 0)
         {
             _formError = "Seleziona una categoria.";
             return;
@@ -493,11 +499,11 @@
 
         var icon = _newDish.Category switch
         {
-            "Pizze" => "bi-egg-fried",
-            "Contorni" => "bi-basket2",
-            "Fritti" => "bi-egg-fried",
-            "Bevande" => "bi-cup-straw",
-            "Dolci" => "bi-cake2",
+            1 => "bi-egg-fried",
+            2 => "bi-basket2",
+            3 => "bi-cup-straw",
+            4 => "bi-cake2",
+            5 => "bi-basket",
             _ => "bi-journal-richtext"
         };
 

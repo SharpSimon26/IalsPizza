@@ -4,7 +4,7 @@ public class NewDishModel
 {
     public string DishName { get; set; } = string.Empty;
     public string Description { get; set; } = string.Empty;
-    public string Category { get; set; } = string.Empty;
+    public int Category { get; set; }
     public decimal UnitPrice { get; set; }
     public bool IsAvailable { get; set; } = true;
     public List<int> Ingredients { get; set; } = [];
