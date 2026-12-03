@@ -1,4 +1,4 @@
-using IalsPizza.Application.DTOs;
+using IalsPizza.Application.DTOs.Category;
 
 namespace IalsPizza.Application.Interfaces;
 
