@@ -1,5 +1,6 @@
 ﻿@page "/menu"
 @using IalsPizza.Application.Models
+@inject IJSRuntime JS
 
 <PageTitle>IAL's Pizza | Menu</PageTitle>
 
@@ -7,162 +8,262 @@
 
     <div class="menu-heading">
         <div>
-            <p>Consulta i prodotti del menu e verifica la loro disponibilità.</p>
+            <p>
+                @(_currentSection == MenuSection.Dishes
+                    ? "Consulta i prodotti del menu e verifica la loro disponibilità."
+                    : "Gestisci gli ingredienti disponibili e utilizzabili nei piatti.")
+            </p>
         </div>
 
-        <button class="add-dish-button" @onclick="OpenDrawer">
-            <i class="bi bi-plus-lg"></i>
-            Nuovo piatto
+        @if (_currentSection == MenuSection.Dishes)
+        {
+            <button class="add-dish-button" @onclick="OpenDrawer">
+                <i class="bi bi-plus-lg"></i>
+                Nuovo piatto
+            </button>
+        }
+        else
+        {
+            <button class="add-dish-button" @onclick="OpenIngredientDrawer">
+                <i class="bi bi-plus-lg"></i>
+                Nuovo ingrediente
+            </button>
+        }
+    </div>
+
+    <div class="menu-tabs" role="tablist" aria-label="Sezioni menu">
+
+        <button type="button"
+                class="menu-tab @(_currentSection == MenuSection.Dishes ? "active" : "")"
+                role="tab"
+                aria-selected="@(_currentSection == MenuSection.Dishes)"
+                @onclick="() => SetSection(MenuSection.Dishes)">
+
+            <i class="bi bi-journal-richtext"></i>
+            Piatti
         </button>
-    </div>
 
-    <div class="menu-summary">
+        <button type="button"
+                class="menu-tab @(_currentSection == MenuSection.Ingredients ? "active" : "")"
+                role="tab"
+                aria-selected="@(_currentSection == MenuSection.Ingredients)"
+                @onclick="() => SetSection(MenuSection.Ingredients)">
 
-        <div class="summary-card">
-            <div class="summary-icon summary-total">
-                <i class="bi bi-journal-richtext"></i>
-            </div>
-            <div>
-                <span>Totale prodotti</span>
-                <strong>@_dishes.Count</strong>
-            </div>
-        </div>
-
-        <div class="summary-card">
-            <div class="summary-icon summary-available">
-                <i class="bi bi-check-circle"></i>
-            </div>
-            <div>
-                <span>Disponibili</span>
-                <strong>@AvailableDishesCount</strong>
-            </div>
-        </div>
-
-        <div class="summary-card">
-            <div class="summary-icon summary-unavailable">
-                <i class="bi bi-slash-circle"></i>
-            </div>
-            <div>
-                <span>Non disponibili</span>
-                <strong>@UnavailableDishesCount</strong>
-            </div>
-        </div>
+            <i class="bi bi-list-check"></i>
+            Ingredienti
+        </button>
 
     </div>
 
-    <section class="menu-section">
+    @if (_currentSection == MenuSection.Dishes)
+    {
+        <div class="menu-summary">
 
-        <div class="menu-section-heading">
-            <div>
-                <h2>Prodotti del menu</h2>
-                <span>Consulta i prodotti e i relativi ingredienti.</span>
+            <div class="summary-card">
+                <div class="summary-icon summary-total">
+                    <i class="bi bi-journal-richtext"></i>
+                </div>
+                <div>
+                    <span>Totale prodotti</span>
+                    <strong>@_dishes.Count</strong>
+                </div>
             </div>
 
-            <div class="menu-filters">
-
-                <button class="@GetFilterClass(DishFilter.All)"
-                        @onclick="() => SetFilter(DishFilter.All)">
-                    Tutti
-                    <span>@_dishes.Count</span>
-                </button>
-
-                <button class="@GetFilterClass(DishFilter.Available)"
-                        @onclick="() => SetFilter(DishFilter.Available)">
-                    Disponibili
-                    <span>@AvailableDishesCount</span>
-                </button>
-
-                <button class="@GetFilterClass(DishFilter.Unavailable)"
-                        @onclick="() => SetFilter(DishFilter.Unavailable)">
-                    Non disponibili
-                    <span>@UnavailableDishesCount</span>
-                </button>
-
+            <div class="summary-card">
+                <div class="summary-icon summary-available">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div>
+                    <span>Disponibili</span>
+                    <strong>@AvailableDishesCount</strong>
+                </div>
             </div>
+
+            <div class="summary-card">
+                <div class="summary-icon summary-unavailable">
+                    <i class="bi bi-slash-circle"></i>
+                </div>
+                <div>
+                    <span>Non disponibili</span>
+                    <strong>@UnavailableDishesCount</strong>
+                </div>
+            </div>
+
         </div>
 
-        <div class="menu-grid">
+        <section class="menu-section">
 
-            @foreach (var dish in FilteredDishes)
-            {
-                <article class="dish-card @(dish.IsAvailable ? "" : "unavailable")">
+            <div class="menu-section-heading">
+                <div>
+                    <h2>Prodotti del menu</h2>
+                    <span>Consulta i prodotti e i relativi ingredienti.</span>
+                </div>
 
-                    <div class="dish-card-header">
+                <div class="menu-filters">
 
-                        <div class="dish-icon">
-                            <i class="bi @dish.Icon"></i>
-                        </div>
+                    <button class="@GetFilterClass(DishFilter.All)"
+                            @onclick="() => SetFilter(DishFilter.All)">
+                        Tutti
+                        <span>@_dishes.Count</span>
+                    </button>
 
-                        <div class="dish-card-actions">
+                    <button class="@GetFilterClass(DishFilter.Available)"
+                            @onclick="() => SetFilter(DishFilter.Available)">
+                        Disponibili
+                        <span>@AvailableDishesCount</span>
+                    </button>
 
-                            <span class="dish-status @(dish.IsAvailable ? "status-available" : "status-unavailable")">
-                                <i class="bi @(dish.IsAvailable ? "bi-check-circle-fill" : "bi-slash-circle-fill")"></i>
-                                @(dish.IsAvailable ? "Disponibile" : "Non disponibile")
-                            </span>
+                    <button class="@GetFilterClass(DishFilter.Unavailable)"
+                            @onclick="() => SetFilter(DishFilter.Unavailable)">
+                        Non disponibili
+                        <span>@UnavailableDishesCount</span>
+                    </button>
 
-                            <button type="button"
-                                    class="dish-edit-button"
-                                    title="Modifica piatto"
-                                    aria-label="@($"Modifica {dish.DishName}")"
-                                    @onclick="() => OpenEditDrawer(dish)">
-                                <i class="bi bi-pencil"></i>
-                            </button>
+                </div>
+            </div>
 
-                        </div>
+            <div class="menu-grid">
 
-                    </div>
+                @foreach (var dish in FilteredDishes)
+                {
+                    <article class="dish-card @(dish.IsAvailable ? "" : "unavailable")">
 
-                    <div class="dish-card-body">
+                        <div class="dish-card-header">
 
-                        <h3>@dish.DishName</h3>
+                            <div class="dish-icon">
+                                <i class="bi @dish.Icon"></i>
+                            </div>
 
-                        <p class="dish-description">
-                            @dish.Description
-                        </p>
+                            <div class="dish-card-actions">
 
-                        <div class="dish-ingredients">
+                                <span class="dish-status @(dish.IsAvailable ? "status-available" : "status-unavailable")">
+                                    <i class="bi @(dish.IsAvailable ? "bi-check-circle-fill" : "bi-slash-circle-fill")"></i>
+                                    @(dish.IsAvailable ? "Disponibile" : "Non disponibile")
+                                </span>
 
-                            <span class="ingredients-label">Ingredienti</span>
+                                <button type="button"
+                                        class="dish-edit-button"
+                                        title="Modifica piatto"
+                                        aria-label="@($"Modifica {dish.DishName}")"
+                                        @onclick="() => OpenEditDrawer(dish)">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
 
-                            <div class="ingredient-list">
-                                @foreach (var ingredientId in dish.Ingredients)
-                                {
-                                    var ingredient = _availableIngredients
-                                        .FirstOrDefault(i => i.IngredientId == ingredientId);
-
-                                    if (ingredient is not null)
-                                    {
-                                        <span class="ingredient-tag">
-                                            @ingredient.IngredientName
-                                        </span>
-                                    }
-                                }
                             </div>
 
                         </div>
 
-                    </div>
+                        <div class="dish-card-body">
 
-                    <div class="dish-card-footer">
-                        <span>Prezzo</span>
-                        <strong>@dish.UnitPrice.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("it-IT"))</strong>
-                    </div>
+                            <h3>@dish.DishName</h3>
 
-                </article>
+                            <p class="dish-description">
+                                @dish.Description
+                            </p>
+
+                            <div class="dish-ingredients">
+
+                                <span class="ingredients-label">Ingredienti</span>
+
+                                <div class="ingredient-list">
+                                    @foreach (var ingredientId in dish.Ingredients)
+                                    {
+                                        var ingredient = _availableIngredients
+                                            .FirstOrDefault(i => i.IngredientId == ingredientId);
+
+                                        if (ingredient is not null)
+                                        {
+                                            <span class="ingredient-tag">
+                                                @ingredient.IngredientName
+                                            </span>
+                                        }
+                                    }
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        <div class="dish-card-footer">
+                            <span>Prezzo</span>
+                            <strong>@dish.UnitPrice.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("it-IT"))</strong>
+                        </div>
+
+                    </article>
+                }
+
+            </div>
+
+            @if (!FilteredDishes.Any())
+            {
+                <div class="menu-empty">
+                    <i class="bi bi-inbox"></i>
+                    <strong>Nessun prodotto trovato</strong>
+                    <span>Non ci sono prodotti in questa categoria.</span>
+                </div>
             }
 
-        </div>
+        </section>
+    }
+    else
+    {
+        <section class="ingredient-management-section">
 
-        @if (!FilteredDishes.Any())
-        {
-            <div class="menu-empty">
-                <i class="bi bi-inbox"></i>
-                <strong>Nessun prodotto trovato</strong>
-                <span>Non ci sono prodotti in questa categoria.</span>
+            <div class="menu-section-heading">
+                <div>
+                    <h2>Anagrafica ingredienti</h2>
+                    <span>Elenco degli ingredienti utilizzabili nella composizione dei piatti.</span>
+                </div>
+
+                <span class="ingredient-management-count">
+                    @_availableIngredients.Count ingredienti
+                </span>
             </div>
-        }
 
-    </section>
+            @if (!string.IsNullOrWhiteSpace(_ingredientDeleteError))
+            {
+                <div class="form-error" role="alert">
+                    <i class="bi bi-exclamation-circle"></i>
+                    @_ingredientDeleteError
+                </div>
+            }
+
+            <div class="ingredient-management-grid">
+
+                @foreach (var ingredient in _availableIngredients.OrderBy(i => i.IngredientName))
+                {
+                    <article class="ingredient-management-card" @key="ingredient.IngredientId">
+                        <div class="ingredient-management-info">
+                            <div class="ingredient-management-icon">
+                                <i class="bi bi-tag"></i>
+                            </div>
+                            <strong>@ingredient.IngredientName</strong>
+                        </div>
+
+                        <div class="ingredient-management-actions">
+                            <button type="button"
+                                    class="dish-edit-button"
+                                    title="Modifica ingrediente"
+                                    aria-label="@($"Modifica {ingredient.IngredientName}")"
+                                    @onclick="() => OpenEditIngredientDrawer(ingredient)">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+
+                            <button type="button"
+                                    class="dish-edit-button ingredient-delete-button"
+                                    title="Elimina ingrediente"
+                                    aria-label="@($"Elimina {ingredient.IngredientName}")"
+                                    @onclick="() => DeleteIngredientAsync(ingredient)">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </article>
+                }
+
+            </div>
+
+        </section>
+    }
 
     @if (_isDrawerOpen)
     {
@@ -208,7 +309,7 @@
                     <div class="form-field">
                         <label for="dishCategory">Categoria *</label>
                         <select id="dishCategory"
-                                @bind="_newDish.Category">
+                                @bind="_newDish.CategoryId">
                             <option value="">Seleziona una categoria</option>
                             @foreach (var category in _categories)
                             {
@@ -295,9 +396,94 @@
         </div>
     }
 
+    @if (_isIngredientDrawerOpen)
+    {
+        <div class="drawer-backdrop" @onclick="CloseIngredientDrawer">
+
+            <aside class="dish-drawer" @onclick:stopPropagation>
+
+                <div class="drawer-header">
+                    <div>
+                        <h2>@(_editingIngredientId.HasValue
+                            ? "Modifica ingrediente"
+                            : "Nuovo ingrediente")</h2>
+
+                        <span>@(_editingIngredientId.HasValue
+                            ? "Modifica il nome dell'ingrediente selezionato."
+                            : "Inserisci il nome del nuovo ingrediente.")</span>
+                    </div>
+
+                    <button type="button"
+                            class="drawer-close"
+                            @onclick="CloseIngredientDrawer"
+                            aria-label="Chiudi pannello">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </div>
+
+                <form class="dish-form"
+                    @onsubmit="SaveIngredient"
+                    @onsubmit:preventDefault>
+
+                    <div class="form-field">
+                        <label for="ingredientName">Nome ingrediente *</label>
+
+                        <input id="ingredientName"
+                            type="text"
+                            @bind="_newIngredientName"
+                            placeholder="Es. Rosmarino"
+                            maxlength="255"
+                            required />
+                    </div>
+
+                    @if (!string.IsNullOrWhiteSpace(_ingredientFormError))
+                    {
+                        <div class="form-error">
+                            <i class="bi bi-exclamation-circle"></i>
+                            @_ingredientFormError
+                        </div>
+                    }
+
+                    <div class="drawer-footer">
+
+                        <button type="button"
+                                class="drawer-cancel"
+                                @onclick="CloseIngredientDrawer">
+                            Annulla
+                        </button>
+
+                        <button type="submit" class="drawer-save">
+                            <i class="bi bi-check-lg"></i>
+                            @(_editingIngredientId.HasValue
+                                ? "Salva modifiche"
+                                : "Salva ingrediente")
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </aside>
+
+        </div>
+    }
+
 </div>
 
 @code {
+
+    private enum MenuSection
+    {
+        Dishes,
+        Ingredients
+    }
+
+    private MenuSection _currentSection = MenuSection.Dishes;
+
+    private void SetSection(MenuSection section)
+    {
+        _currentSection = section;
+    }
 
     private enum DishFilter
     {
@@ -317,7 +503,7 @@
             UnitPrice: 7.50m, 
             IsAvailable: true, 
             Ingredients: [1, 2, 3],
-            Category: 1,
+            CategoryId: 1,
             Icon: "bi-egg-fried"
         ),
 
@@ -328,7 +514,7 @@
             UnitPrice: 6.50m, 
             IsAvailable: true, 
             Ingredients: [1, 4, 5],
-            Category: 1,
+            CategoryId: 1,
             Icon: "bi-egg-fried"
         ),
 
@@ -390,15 +576,16 @@
 
     private sealed record CategoryViewModel(
         int CategoryId,
-        string CategoryName);
+        string CategoryName,
+        string IconName);
 
     private readonly List<CategoryViewModel> _categories =
     [
-        new(1, "Pizze"),
-        new(2, "Contorni"),
-        new(3, "Bevande"),
-        new(4, "Dolci"),
-        new(5, "Fritti")
+        new(1, "Pizze", "bi-egg-fried"),
+        new(2, "Contorni", "bi-basket2"),
+        new(3, "Bevande", "bi-cup-straw"),
+        new(4, "Dolci", "bi-cake2"),
+        new(5, "Fritti", "bi-basket")
     ];
 
     private sealed record IngredientViewModel(
@@ -427,6 +614,117 @@
         new(18, "Cacao")
     ];
 
+    private bool _isIngredientDrawerOpen;
+    private string _newIngredientName = string.Empty;
+    private int? _editingIngredientId;
+    private string? _ingredientFormError;
+    private string? _ingredientDeleteError;
+
+    private void OpenIngredientDrawer()
+    {
+        _editingIngredientId = null;
+        _newIngredientName = string.Empty;
+        _ingredientFormError = null;
+        _isIngredientDrawerOpen = true;
+    }
+
+    private void OpenEditIngredientDrawer(IngredientViewModel ingredient)
+    {
+        _editingIngredientId = ingredient.IngredientId;
+        _newIngredientName = ingredient.IngredientName;
+        _ingredientFormError = null;
+        _isIngredientDrawerOpen = true;
+    }
+
+    private void CloseIngredientDrawer()
+    {
+        _isIngredientDrawerOpen = false;
+        _editingIngredientId = null;
+    }
+
+    private void SaveIngredient()
+    {
+        var ingredientName = _newIngredientName.Trim();
+
+        if (string.IsNullOrWhiteSpace(ingredientName))
+        {
+            _ingredientFormError = "Inserisci il nome dell'ingrediente.";
+            return;
+        }
+
+        var alreadyExists = _availableIngredients.Any(i =>
+            i.IngredientId != _editingIngredientId &&
+            string.Equals(
+                i.IngredientName,
+                ingredientName,
+                StringComparison.OrdinalIgnoreCase));
+
+        if (alreadyExists)
+        {
+            _ingredientFormError = "Esiste già un ingrediente con questo nome.";
+            return;
+        }
+
+        if (_editingIngredientId.HasValue)
+        {
+            var index = _availableIngredients.FindIndex(
+                i => i.IngredientId == _editingIngredientId.Value);
+
+            if (index < 0)
+            {
+                _ingredientFormError = "Ingrediente non trovato.";
+                return;
+            }
+
+            _availableIngredients[index] = new IngredientViewModel(
+                _editingIngredientId.Value,
+                ingredientName);
+        }
+        else
+        {
+            var newIngredient = new IngredientViewModel(
+                _availableIngredients.Count == 0
+                    ? 1
+                    : _availableIngredients.Max(i => i.IngredientId) + 1,
+                ingredientName);
+
+            _availableIngredients.Add(newIngredient);
+        }
+
+        CloseIngredientDrawer();
+    }
+
+    private async Task DeleteIngredientAsync(IngredientViewModel ingredient)
+    {
+        // Verifica se l'ingrediente è utilizzato da uno o più piatti.
+        var associatedDishes = _dishes
+            .Where(d => d.Ingredients.Contains(ingredient.IngredientId))
+            .ToList();
+
+        if (associatedDishes.Count > 0)
+        {
+            _ingredientDeleteError =
+                $"Impossibile eliminare '{ingredient.IngredientName}': " +
+                $"è utilizzato da {associatedDishes.Count} " +
+                (associatedDishes.Count == 1 ? "piatto." : "piatti.");
+
+            return;
+        }
+
+        // Richiede conferma prima di eliminare.
+        var confirmed = await JS.InvokeAsync<bool>(
+            "confirm",
+            $"Vuoi davvero eliminare l'ingrediente '{ingredient.IngredientName}'?");
+
+        if (!confirmed)
+            return;
+
+        _availableIngredients.RemoveAll(
+            i => i.IngredientId == ingredient.IngredientId);
+
+        _ingredientDeleteError = null;
+    }
+
     private NewDishModel _newDish = new();
 
     private void OpenDrawer()
@@ -447,7 +745,7 @@
         {
             DishName = dish.DishName,
             Description = dish.Description,
-            Category = dish.Category,
+            CategoryId = dish.CategoryId,
             UnitPrice = dish.UnitPrice,
             IsAvailable = dish.IsAvailable,
             Ingredients = [.. dish.Ingredients]
@@ -485,7 +783,7 @@
             return;
         }
 
-        if (_newDish.Category == 0)
+        if (_newDish.CategoryId == 0)
         {
             _formError = "Seleziona una categoria.";
             return;
@@ -497,15 +795,9 @@
             return;
         }
 
-        var icon = _newDish.Category switch
-        {
-            1 => "bi-egg-fried",
-            2 => "bi-basket2",
-            3 => "bi-cup-straw",
-            4 => "bi-cake2",
-            5 => "bi-basket",
-            _ => "bi-journal-richtext"
-        };
+        var icon = _categories
+            .First(c => c.CategoryId == _newDish.CategoryId)
+            .IconName;
 
         if (_editingDishId.HasValue)
         {
@@ -528,7 +820,7 @@
                 _newDish.UnitPrice,
                 _newDish.IsAvailable,
                 _newDish.Ingredients.ToList(),
-                _newDish.Category,
+                _newDish.CategoryId,
                 icon
             );
         }
@@ -536,13 +828,13 @@
         {
             // Inserimento di un nuovo piatto
             var newDish = new DishViewModel(
-                _dishes.Max(d => d.DishId) + 1,
+                _dishes.Count == 0 ? 1 : _dishes.Max(d => d.DishId) + 1,
                 _newDish.DishName.Trim(),
                 _newDish.Description.Trim(),
                 _newDish.UnitPrice,
                 _newDish.IsAvailable,
                 _newDish.Ingredients.ToList(),
-                _newDish.Category,
+                _newDish.CategoryId,
                 icon
             );
 
