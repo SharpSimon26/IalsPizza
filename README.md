@@ -1,102 +1,102 @@
-# Progetto IAL's Pizza
+# IAL's Pizza
 
-Progetto per la realizzazione di un software di gestione ordini ai tavoli per un ristorante, scritto in C#, denominato "IAL's Pizza"
+Software gestionale web per le comande ai tavoli di un ristorante, sviluppato in **C#**.
 
 ## Compatibilità
 
 Il progetto supporta:
 
-- .NET 10
-- MS SQL Server 2025
-- Browser web moderni (Chrome, Safari, Edge) con supporto ai WebSocket
+- **.NET 10**
+- **MS SQL Server 2025**
+- **Browser web moderni** (Chrome, Safari, Edge) con supporto ai WebSocket
 
+## Requisiti di sistema
 
-## Requisiti
+Per l'utilizzo in produzione, l'infrastruttura richiede:
 
-Per l'uso in produzione, il sistema necessita di:
-- PC Server: 1 postazione sempre accesa e configurata nella rete locale con indirizzo IP statico, in grado di ospitare l'applicazione e il database.
-- Dispositivi Client: almeno 1 tablet (o smartphone) dotato di browser web aggiornato per il personale di sala.
-- Rete Locale: connessione wireless (Wi-Fi) con copertura stabile in tutta la sala, configurata affinché i dispositivi client possano raggiungere il PC server.
-- Interfaccia: il layout è progettato con approccio responsive, ottimizzato per l'utilizzo rapido su schermi touch di dimensioni ridotte (tablet e smartphone).
+- **PC Server:** 1 postazione sempre accesa nella rete locale con indirizzo IP statico, dedicata a ospitare l'applicazione e il database.
+- **Dispositivi Client:** almeno 1 tablet o smartphone con browser aggiornato per il personale di sala e cucina.
+- **Rete Locale:** copertura Wi-Fi stabile in tutta l'area operativa, configurata per consentire ai client di raggiungere il server.
 
+## Interfaccia utente
 
-## Interfaccia
+- **Design Responsive:** il layout si adatta automaticamente alle diverse risoluzioni, garantendo una fruizione ottimale sia su smartphone e tablet sia su schermi desktop fino al Full HD (`1920x1080` pixel).
+- **Ottimizzazione Touch:** ad eccezione delle aree di configurazione, i controlli sono dimensionati per l'uso rapido su schermi touch.
+- **Tema Chiaro e Scuro:** l'utente può passare liberamente dalla modalità chiara a quella scura per adattare la visibilità alle condizioni di luce della sala.
 
-L'interfaccia è dotata di funzionalità "responsive" che le permettono di adattarsi alle diverse risoluzioni e di essere utilizzata tanto su dispositivi mobile quanto su schermi di dimensioni più grandi fino ad una risoluzione massima di 1920x1080 pixel.
+## Sezioni dell'applicazione
 
-### Uso touch
+- **Dashboard**
+  - Riepilogo in tempo reale dell'attività: ordini aperti, tavoli occupati, portate in lavorazione e portate da servire.
+  - Elenco sintetico degli ordini recenti.
+  - Menu di navigazione rapida.
+- **Ordini**
+  - Lista degli ordini in corso ordinati dal più recente.
+  - Filtri rapidi per stato: *Tutti / In attesa / In preparazione / Da servire / Servito*.
+  - Accesso alla schermata di dettaglio selezionando un singolo ordine.
+- **Tavoli**
+  - Vista a schede (*cards*) per monitorare lo stato della sala con filtri (*Tutti / Liberi / Occupati*).
+  - Click su tavolo **Libero**: avvia la creazione di un nuovo ordine.
+  - Click su tavolo **Occupato**: apre il dettaglio dell'ordine attivo su quel tavolo.
+- **Menù (Configurazione)**
+  - Catalogo a schede dei piatti e prodotti disponibili con descrizione, ingredienti, prezzo e disponibilità.
+  - Finestre modali (*popup*) per l'inserimento di nuovi prodotti e la modifica di quelli esistenti.
 
-Ad eccezione delle sezioni dedicate alla configurazione, l'interfaccia è ottimizzata per l'uso con schermi touch.
+## Flusso operativo
 
-### Tema chiaro e scuro
+1. Il personale di sala assegna un tavolo libero al cliente dalla sezione **Tavoli**.
+2. Il sistema crea automaticamente un ordine aperto e imposta il tavolo su **Occupato**.
+3. L'addetto inserisce le portate richieste; l'ordine assume lo stato **In attesa**.
+4. La cucina visualizza la comanda e avvia la lavorazione (**In preparazione**).
+5. A preparazione ultimata, la cucina segnala che il piatto è pronto (**Da servire**).
+6. Il personale di sala consegna il piatto al tavolo (**Servito**).
+7. Al termine del pasto viene registrato il pagamento: l'ordine viene chiuso e il tavolo torna **Libero**.
 
-Al fine di adattarsi meglio a tutte le condizioni di luminosità senza affaticare la vista, sono disponibili 2 temi, chiaro e scuro, liberamente attivabili dall'utente.
+### Logica di calcolo dello stato dell'ordine
 
+Lo stato generale dell'ordine viene determinato automaticamente in base allo stato delle singole portate che lo compongono, secondo questa priorità:
 
-## Sezioni
+1. **Da servire:** se c'è almeno una portata pronta per la consegna.
+2. **In preparazione:** se non ci sono portate da servire, ma almeno una è in lavorazione.
+3. **In attesa:** se tutte le portate sono ancora in coda.
+4. **Servito:** quando tutte le portate dell'ordine sono state consegnate.
 
-Il sito è composto dalle seguenti sezioni:
+## Legenda degli stati
 
-- Dashboard 
-  - Riepilogo sintetico in tempo reale dell'attività del ristorante
-  - Ordini aperti
-  - Tavoli occupati
-  - Portate in lavorazione
-  - Portate da servire
-  - Breve elenco ordini recenti
-  - Menù di navigazione rapida.
-- Ordini
-  - Visuale con lista dedicata a tutti gli ordini in corso (più recenti in alto)
-  - Tasti per gestire il filtraggio dei risultati in base allo stato di avanzamento (Tutti / In attesa / In preparazione / Da servire / Servito).
-  - Selezionando un ordine su questa pagina è possibile accedere alla schermata di dettaglio.
-- Tavoli
-  - Visuale a tessere (cards) dedicata alla gestione dei tavoli
-  - Tasti per gestire il filtraggio dei risultati (Tutti / Liberi / Occupati).
-  - Cliccando su una tessera relativa ad un tavolo contrassegnato come "Libero" si accede alla creazione di un nuovo ordine.
-  - Cliccando su una tessera relativa ad un tavolo "Occupato" si accede alla schermata di dettaglio dell'ordine relativo.
-- Menù (Configurazione)
-  - Visuale a tessere dedicata alla gestione del menù
-  - Tasto per inserire nuovi piatti mediante una form posta in una finestra a comparsa
-  - Ogni tessera corrisponde ad un piatto o altro prodotto servito con breve descrizione, dettagli di ingredienti utilizzati, prezzo e disponibilità.
-  - Schermata a comparsa con form per modificare i prodotti inseriti
+| Stato | Descrizione |
+| :--- | :--- |
+| **In attesa** | Ordine inserito dal personale di sala, in coda per la cucina. |
+| **In preparazione** | La cucina ha preso in carico e sta preparando le portate. |
+| **Da servire** | Piatti pronti al pass, in attesa di essere portati al tavolo. |
+| **Servito** | Tutte le portate sono state consegnate al cliente. |
+| **Annullato** | Ordine o portata annullati su richiesta/rifiuto del cliente. |
+| **Chiuso** | Ordine saldato e archiviato (libera il tavolo). |
 
-## Stati dell'Ordine
+## Schermate di esempio
 
-> In attesa
+### Dashboard (Tema chiaro)
+![Dashboard Light](docs/dashboard_desktop_light.png)
 
-L'ordine è stato inserito dal personale di sala
+### Dashboard (Tema scuro)
+![Dashboard Dark](docs/dashboard_desktop_dark.png)
 
-> In preparazione
-
-Il personale addetto alla cucina sta preparando quanto ordinato
-
-> Da servire
-
-Il personale addetto alla cucina ha preparato quanto ordinato ed è in attesa del personale di sala
-
-> Servito
-
-Il personale di sala ha servito quanto ordinato al cliente
-
-> Annullato
-
-Qualora il cliente rifiuti quanto ordinato
-
-
-## Esempio di schermata Dashboard con tema chiaro
-
-![Dashboard](docs/dashboard_desktop_light.png)
-
-## Esempio di schermata Ordini
-
+### Gestione Ordini
 ![Ordini](docs/ordini_desktop_light.png)
 
-## Esempio di schermata Tavoli
+### Dettaglio Ordine
+![Dettaglio ordine](docs/ordine_dettaglio_light.png)
 
+### Gestione Tavoli
 ![Tavoli](docs/tavoli_desktop_light.png)
 
-## Schema delle tabelle presenti sul database
+### Gestione Menù
+![Menù](docs/menu_desktop_light.png)
 
-![Schema](docs/schema_tabelle.png)
+### Modifica Prodotto
+![Modifica piatto](docs/menu_prodotti_modifica_light.png)
 
-Gli script sql di creazione database e tabelle si trovano nella cartella `dataset`
+## Database
+
+![Schema del database](docs/schema_tabelle.png)
+
+Gli script SQL per la creazione del database e delle relative tabelle sono disponibili nella cartella `dataset/`.
