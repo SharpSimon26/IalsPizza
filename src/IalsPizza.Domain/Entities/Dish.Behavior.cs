@@ -2,11 +2,9 @@ namespace IalsPizza.Domain.Entities;
 
 public partial class Dish
 {
-    // Lista incapsulata degli ingredienti del piatto (con ordine di visualizzazione)
     private readonly List<DishIngredient> _ingredients = [];
     public IReadOnlyCollection<DishIngredient> Ingredients => _ingredients.AsReadOnly();
 
-    // 1. Costruttore per creare un NUOVO piatto
     public Dish(
         int dishCategoryId, 
         string dishName, 
@@ -35,7 +33,6 @@ public partial class Dish
         IsAvailable = true;
     }
 
-    // 2. Costruttore privato per ricostruire l'oggetto dal DB senza ri-eseguire logica di creazione
     private Dish() { }
 
     public static Dish Rehydrate(
@@ -63,7 +60,6 @@ public partial class Dish
         return dish;
     }
 
-    // 3. Metodi di Business (Comportamenti)
     public void UpdateDetails(
         string newName, 
         string? newDescription, 
@@ -112,6 +108,3 @@ public partial class Dish
         _ingredients.Add(new DishIngredient(ingredientId, displayOrder));
     }
 }
-
-// Value Object / Entità figlia per rappresentare la riga di DishIngredients
-public record DishIngredient(int IngredientID, int DisplayOrder);

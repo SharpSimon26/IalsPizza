@@ -1,6 +1,10 @@
 ﻿@page "/menu"
+@using IalsPizza.Application.Interfaces.Queries
 @using IalsPizza.Application.Models
+@using IalsPizza.Web.ViewModels
 @inject IJSRuntime JS
+@inject ICategoryQueries categoryQueries
+@inject IIngredientQueries ingredientQueries
 
 <PageTitle>IAL's Pizza | Menu</PageTitle>
 
@@ -472,6 +476,31 @@
 
 @code {
 
+    private List<IngredientViewModel> _availableIngredients = [];
+    private List<CategoryViewModel> _categories = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _availableIngredients = (await ingredientQueries.GetIngredientsAsync())
+            .Select(dto => new IngredientViewModel(dto.IngredientID, dto.IngredientName))
+            .ToList();
+
+        _categories = (await categoryQueries.GetCategoriesAsync())
+            .Select(dto => new CategoryViewModel(dto.CategoryID, dto.CategoryName, dto.CategoryIcon ?? "bi-egg-fried"))
+            .ToList();
+    }
+
+    /*
+    private readonly List<CategoryViewModel> _categories =
+    [
+        new(1, "Pizze", "bi-egg-fried"),
+        new(2, "Contorni", "bi-basket2"),
+        new(3, "Bevande", "bi-cup-straw"),
+        new(4, "Dolci", "bi-cake2"),
+        new(5, "Fritti", "bi-basket")
+    ];
+    */
+
     private enum MenuSection
     {
         Dishes,
@@ -571,49 +600,7 @@
 
     @* Drawer *@
     private bool _isDrawerOpen;
-
     private string? _formError;
-
-    private sealed record CategoryViewModel(
-        int CategoryId,
-        string CategoryName,
-        string IconName);
-
-    private readonly List<CategoryViewModel> _categories =
-    [
-        new(1, "Pizze", "bi-egg-fried"),
-        new(2, "Contorni", "bi-basket2"),
-        new(3, "Bevande", "bi-cup-straw"),
-        new(4, "Dolci", "bi-cake2"),
-        new(5, "Fritti", "bi-basket")
-    ];
-
-    private sealed record IngredientViewModel(
-        int IngredientId,
-        string IngredientName);
-
-    private readonly List<IngredientViewModel> _availableIngredients =
-    [
-        new(1, "Pomodoro"),
-        new(2, "Mozzarella"),
-        new(3, "Basilico"),
-        new(4, "Aglio"),
-        new(5, "Origano"),
-        new(6, "Salame piccante"),
-        new(7, "Prosciutto"),
-        new(8, "Funghi"),
-        new(9, "Carciofi"),
-        new(10, "Patate"),
-        new(11, "Sale"),
-        new(12, "Gorgonzola"),
-        new(13, "Fontina"),
-        new(14, "Grana"),
-        new(15, "Mascarpone"),
-        new(16, "Caffè"),
-        new(17, "Savoiardi"),
-        new(18, "Cacao")
-    ];
-
     private bool _isIngredientDrawerOpen;
     private string _newIngredientName = string.Empty;
     private int? _editingIngredientId;

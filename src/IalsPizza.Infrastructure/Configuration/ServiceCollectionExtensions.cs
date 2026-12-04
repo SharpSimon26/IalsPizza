@@ -1,6 +1,8 @@
-﻿using IalsPizza.Domain.Repositories;
+﻿using IalsPizza.Application.Interfaces.Queries;
+using IalsPizza.Domain.Repositories;
 using IalsPizza.Infrastructure.Database;
 using IalsPizza.Infrastructure.Repositories;
+using IalsPizza.Infrastructure.Repositories.Queries;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace IalsPizza.Infrastructure.Configuration;
@@ -12,8 +14,15 @@ public static class ServiceCollectionExtensions
         // Registrazione dei repository che accedono al database
         services.AddSingleton<IDbConnectionFactory, DbConnectionFactory>();
 
+        // Categories
+        services.AddScoped<ICategoryQueries, CategoryQueries>();
         services.AddScoped<ICategoryRepository, CategoryRepository>();
+
+        // Dishes
         services.AddScoped<IDishRepository, DishRepository>();
+
+        // Ingredients
+        services.AddScoped<IIngredientQueries, IngredientQueries>();
         services.AddScoped<IIngredientRepository, IngredientRepository>();
 
         return services;
