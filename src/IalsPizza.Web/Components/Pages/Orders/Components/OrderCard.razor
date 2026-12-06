@@ -1,0 +1,69 @@
+﻿@using IalsPizza.Web.ViewModels
+
+<a href="@($"/orders/{Model.OrderId}")" class="order-card">
+    <div class="order-card-main">
+        <div class="order-card-heading">
+            <div class="order-number">
+                <strong>#@Model.OrderId</strong>
+                <span>@Model.TableCode</span>
+            </div>
+            <span class="order-status @GetStatusClass(Model.Status)">
+                @GetStatusLabel(Model.Status)
+            </span>
+        </div>
+        <div class="order-card-details">
+            <span>
+                <i class="bi bi-clock"></i>
+                @Model.OpenedAt.ToString("HH:mm")
+            </span>
+            <span>
+                <i class="bi bi-egg-fried"></i>
+                @Model.DishCount @(Model.DishCount == 1 ? "portata" : "portate")
+            </span>
+        </div>
+    </div>
+    <div class="order-card-footer">
+        <span class="order-status-description">
+            @GetStatusDescription(Model.Status)
+        </span>
+        <span class="order-detail-label">
+            Dettaglio ordine
+            <i class="bi bi-arrow-right"></i>
+        </span>
+    </div>
+</a>
+
+@code {
+    [Parameter, EditorRequired]
+    public OrderViewModel Model { get; set; }
+
+    private static string GetStatusLabel(OrderStatus status) =>
+        status switch
+        {
+            OrderStatus.Pending =>   "In attesa",
+            OrderStatus.Preparing => "In preparazione",
+            OrderStatus.Ready =>     "Pronto",
+            OrderStatus.ToServe =>   "Da servire",
+            _ =>                     "Sconosciuto"
+        };
+
+    private static string GetStatusClass(OrderStatus status) =>
+        status switch
+        {
+            OrderStatus.Pending =>   "status-pending",
+            OrderStatus.Preparing => "status-preparing",
+            OrderStatus.Ready =>     "status-ready",
+            OrderStatus.ToServe =>   "status-to-serve",
+            _ => string.Empty
+        };
+
+    private static string GetStatusDescription(OrderStatus status) =>
+        status switch
+        {
+            OrderStatus.Pending =>   "In attesa di preparazione",
+            OrderStatus.Preparing => "Preparazione in corso",
+            OrderStatus.Ready =>     "Portate pronte",
+            OrderStatus.ToServe =>   "In attesa di essere servito",
+            _ => string.Empty
+        };
+}

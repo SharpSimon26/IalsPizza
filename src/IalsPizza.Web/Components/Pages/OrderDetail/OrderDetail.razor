@@ -1,4 +1,5 @@
 @page "/orders/{OrderId:int}"
+@using IalsPizza.Web.ViewModels
 
 <PageTitle>IAL's Pizza | Ordine #@OrderId</PageTitle>
 
@@ -202,35 +203,8 @@
 </div>
 
 @code {
-
     [Parameter]
     public int OrderId { get; set; }
-
-    private enum LineStatus
-    {
-        Pending,
-        Preparing,
-        Ready,
-        Served,
-        Cancelled
-    }
-
-    private sealed record OrderLineViewModel(
-        int OrderLineId,
-        string DishName,
-        int Quantity,
-        decimal UnitPrice,
-        string? Notes,
-        LineStatus Status)
-    {
-        public decimal Total => Quantity * UnitPrice;
-    }
-
-    private sealed record PaymentViewModel(
-        string Method,
-        decimal Amount,
-        string Time,
-        string Icon);
 
     private readonly List<OrderLineViewModel> _lines =
     [

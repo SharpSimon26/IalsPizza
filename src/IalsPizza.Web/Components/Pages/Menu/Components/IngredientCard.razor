@@ -28,7 +28,7 @@
 
 @code {
     [Parameter, EditorRequired]
-    public IngredientViewModel Model { get; set; } = default!;
+    public IngredientViewModel Model { get; set; }
 
     [Parameter]
     public EventCallback<IngredientViewModel> OnEdit { get; set; }

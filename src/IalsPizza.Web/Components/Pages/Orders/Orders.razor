@@ -1,5 +1,8 @@
 ﻿@page "/orders"
 
+@using IalsPizza.Web.Components.Pages.Orders.Components
+@using IalsPizza.Web.ViewModels
+
 <PageTitle>IAL's Pizza | Ordini</PageTitle>
 
 <div class="orders-page">
@@ -105,39 +108,7 @@
 
             @foreach (var order in FilteredOrders)
             {
-                <a href="@($"/orders/{order.OrderId}")" 
-                         class="order-card">
-                    <div class="order-card-main">
-                        <div class="order-card-heading">
-                            <div class="order-number">
-                                <strong>#@order.OrderId</strong>
-                                <span>@order.TableCode</span>
-                            </div>
-                            <span class="order-status @GetStatusClass(order.Status)">
-                                @GetStatusLabel(order.Status)
-                            </span>
-                        </div>
-                        <div class="order-card-details">
-                            <span>
-                                <i class="bi bi-clock"></i>
-                                @order.OpenedAt
-                            </span>
-                            <span>
-                                <i class="bi bi-egg-fried"></i>
-                                @order.DishCount @(order.DishCount == 1 ? "portata" : "portate")
-                            </span>
-                        </div>
-                    </div>
-                    <div class="order-card-footer">
-                        <span class="order-status-description">
-                            @GetStatusDescription(order.Status)
-                        </span>
-                        <span class="order-detail-label">
-                            Dettaglio ordine
-                            <i class="bi bi-arrow-right"></i>
-                        </span>
-                    </div>
-                </a>
+                <OrderCard Model="@order" />
             }
 
         </div>
@@ -156,36 +127,18 @@
 </div>
 
 @code {
-
-    private enum OrderStatus
-    {
-        Pending,
-        Preparing,
-        Ready,
-        ToServe
-    }
-
-    private enum OrderStatusFilter
-    {
-        All,
-        Pending,
-        Preparing,
-        Ready,
-        ToServe
-    }
-
     private OrderStatusFilter _currentFilter = OrderStatusFilter.All;
 
     private readonly List<OrderViewModel> _orders =
     [
-        new(110, "Tavolo 10", 3, "21:02", OrderStatus.Pending),
-        new(109, "Tavolo 9", 2, "20:58", OrderStatus.ToServe),
-        new(107, "Tavolo 7", 4, "20:48", OrderStatus.Pending),
-        new(105, "Tavolo 5", 2, "20:40", OrderStatus.Ready),
-        new(104, "Tavolo 4", 3, "20:32", OrderStatus.Preparing),
-        new(103, "Tavolo 3", 2, "20:25", OrderStatus.Preparing),
-        new(102, "Tavolo 2", 3, "20:15", OrderStatus.Ready),
-        new(101, "Tavolo 1", 2, "20:02", OrderStatus.Preparing)
+        new(110, "Tavolo 10", 3, DateTime.Today.AddHours(21).AddMinutes(2), OrderStatus.Pending),
+        new(109, "Tavolo 9", 2, DateTime.Today.AddHours(20).AddMinutes(58), OrderStatus.ToServe),
+        new(107, "Tavolo 7", 4, DateTime.Today.AddHours(20).AddMinutes(48), OrderStatus.Pending),
+        new(105, "Tavolo 5", 2, DateTime.Today.AddHours(20).AddMinutes(40), OrderStatus.Ready),
+        new(104, "Tavolo 4", 3, DateTime.Today.AddHours(20).AddMinutes(32), OrderStatus.Preparing),
+        new(103, "Tavolo 3", 2, DateTime.Today.AddHours(20).AddMinutes(25), OrderStatus.Preparing),
+        new(102, "Tavolo 2", 3, DateTime.Today.AddHours(20).AddMinutes(15), OrderStatus.Ready),
+        new(101, "Tavolo 1", 2, DateTime.Today.AddHours(20).AddMinutes(2), OrderStatus.Preparing)
     ];
 
     private IEnumerable<OrderViewModel> FilteredOrders =>
@@ -206,8 +159,10 @@
             _ => _orders
         };
 
-    private int CountByStatus(OrderStatus status) =>
-        _orders.Count(o => o.Status == status);
+    private int CountByStatus(OrderStatus status)
+    {
+        return _orders.Count(o => o.Status == status);
+    }
 
     private void SetFilter(OrderStatusFilter filter)
     {
@@ -218,41 +173,4 @@
         _currentFilter == filter
             ? "filter-button active"
             : "filter-button";
-
-    private static string GetStatusLabel(OrderStatus status) =>
-        status switch
-        {
-            OrderStatus.Pending => "In attesa",
-            OrderStatus.Preparing => "In preparazione",
-            OrderStatus.Ready => "Pronto",
-            OrderStatus.ToServe => "Da servire",
-            _ => "Sconosciuto"
-        };
-
-    private static string GetStatusClass(OrderStatus status) =>
-        status switch
-        {
-            OrderStatus.Pending => "status-pending",
-            OrderStatus.Preparing => "status-preparing",
-            OrderStatus.Ready => "status-ready",
-            OrderStatus.ToServe => "status-to-serve",
-            _ => string.Empty
-        };
-
-    private static string GetStatusDescription(OrderStatus status) =>
-        status switch
-        {
-            OrderStatus.Pending => "In attesa di preparazione",
-            OrderStatus.Preparing => "Preparazione in corso",
-            OrderStatus.Ready => "Portate pronte",
-            OrderStatus.ToServe => "In attesa di essere servito",
-            _ => string.Empty
-        };
-
-    private sealed record OrderViewModel(
-        int OrderId,
-        string TableCode,
-        int DishCount,
-        string OpenedAt,
-        OrderStatus Status);
 }

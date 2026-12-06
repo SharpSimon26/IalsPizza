@@ -1,0 +1,142 @@
+/* Scheda ordine */
+.order-card {
+    display: flex;
+    flex-direction: column;
+    padding: 18px 20px;
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: 12px;
+    color: var(--app-text);
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color .2s ease, transform .2s ease;
+}
+
+.order-card:hover {
+    color: var(--app-text);
+    text-decoration: none;
+    border-color: var(--accent);
+    transform: translateY(-1px);
+}
+
+.order-card:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+}
+
+.order-card-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.order-card-heading {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.order-number {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.order-number strong {
+    color: var(--app-text);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.order-number span {
+    padding: 5px 9px;
+    border-radius: 6px;
+    background: var(--app-bg);
+    color: var(--app-muted);
+    font-size: .75rem;
+    font-weight: 500;
+}
+
+.order-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: .72rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-pending {
+    background: var(--status-pending-bg);
+    color: var(--status-pending-color);
+}
+
+.status-preparing {
+    background: var(--status-preparing-bg);
+    color: var(--status-preparing-color);
+}
+
+.status-ready {
+    background: var(--status-ready-bg);
+    color: var(--status-ready-color);
+}
+
+.status-to-serve {
+    background: var(--stat-ready-bg);
+    color: var(--stat-ready-color);
+}
+
+/* Dettagli ordine */
+
+.order-card-details {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    color: var(--app-muted);
+}
+
+.order-card-details span {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: .8rem;
+}
+
+.order-card-details i {
+    font-size: .95rem;
+}
+
+/* Footer */
+
+.order-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-top: 16px;
+    padding-top: 13px;
+    border-top: 1px solid var(--app-border);
+}
+
+.order-status-description {
+    color: var(--app-muted);
+    font-size: .76rem;
+}
+
+.order-detail-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--accent-hover);
+    font-size: .78rem;
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+    .order-card {
+        padding: 16px;
+    }
+}

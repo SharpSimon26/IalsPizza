@@ -1,0 +1,76 @@
+@using IalsPizza.Web.ViewModels
+
+<a href="@(Model.IsOccupied
+    ? $"/orders/{Model.OrderId}"
+    : $"/orders/new?tableId={Model.TableId}")"
+    class="table-card @(Model.IsOccupied ? "occupied" : "free")">
+
+    <div class="table-card-header">
+        <div class="table-number">
+            <i class="bi bi-grid"></i>
+            <strong>@Model.TableCode</strong>
+        </div>
+
+        <span class="table-status @(Model.IsOccupied ? "status-occupied" : "status-free")">
+            @(Model.IsOccupied ? "Occupato" : "Libero")
+        </span>
+    </div>
+
+    <div class="table-card-body">
+
+        @if (Model.IsOccupied)
+        {
+            <div class="table-order-icon occupied-icon">
+                <i class="bi bi-receipt"></i>
+            </div>
+
+            <div class="table-order-info">
+                <span>Ordine</span>
+                <strong>#@Model.OrderId</strong>
+            </div>
+
+            <div class="table-order-details">
+                <span>
+                    <i class="bi bi-egg-fried"></i>
+                    @Model.DishCount portate
+                </span>
+
+                <span>
+                    <i class="bi bi-clock"></i>
+                    @Model.OpenedAt
+                </span>
+            </div>
+        }
+        else
+        {
+            <div class="table-order-icon free-icon">
+                <i class="bi bi-check2-circle"></i>
+            </div>
+
+            <div class="table-free-info">
+                <strong>Tavolo disponibile</strong>
+                <span>Pronto per un nuovo ordine</span>
+            </div>
+        }
+
+    </div>
+
+    <div class="table-card-footer">
+        @if (Model.IsOccupied)
+        {
+            <span>Visualizza ordine</span>
+            <i class="bi bi-arrow-right"></i>
+        }
+        else
+        {
+            <span>Apri nuovo ordine</span>
+            <i class="bi bi-plus-circle"></i>
+        }
+    </div>
+
+</a>
+
+@code {
+    [Parameter, EditorRequired]
+    public TableViewModel Model { get; set; }
+}

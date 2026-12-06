@@ -67,7 +67,7 @@
 
 @code {
     [Parameter, EditorRequired]
-    public DishViewModel Model { get; set; } = default!;
+    public DishViewModel Model { get; set; }
 
     [Parameter]
     public List<IngredientViewModel> AvailableIngredients { get; set; } = [];

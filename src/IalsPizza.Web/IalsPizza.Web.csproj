@@ -11,6 +11,6 @@
   <ItemGroup>
     <ProjectReference Include="..\IalsPizza.Application\IalsPizza.Application.csproj" />
     <ProjectReference Include="..\IalsPizza.Infrastructure\IalsPizza.Infrastructure.csproj" />
-  </ItemGroup>
+ </ItemGroup>
 
 </Project>
