@@ -1,8 +1,9 @@
 ﻿@page "/menu"
+
 @using IalsPizza.Application.Interfaces.Queries
-@using IalsPizza.Application.Models
 @using IalsPizza.Web.Components.Pages.Menu.Components
 @using IalsPizza.Web.ViewModels
+
 @inject IJSRuntime JS
 @inject ICategoryQueries categoryQueries
 @inject IIngredientQueries ingredientQueries
@@ -196,8 +197,8 @@
                 OnClose="CloseDishDrawer" />
 
     <IngredientDrawer IsOpen="@_isIngredientDrawerOpen"
-                      IsEditing="@_editingIngredientId.HasValue"
-                      @bind-IngredientName="_newIngredientName"
+                      IsEditing="@(_newIngredient.IngredientId.HasValue)"
+                      Model="_newIngredient"
                       ErrorMessage="@_ingredientFormError"
                       OnSave="SaveIngredient"
                       OnClose="CloseIngredientDrawer" />
@@ -323,23 +324,26 @@
     private string? _dishformError;
 
     private bool _isIngredientDrawerOpen;
-    private string _newIngredientName = string.Empty;
-    private int? _editingIngredientId;
     private string? _ingredientFormError;
     private string? _ingredientDeleteError;
 
+    private IngredientFormViewModel _newIngredient = new();
+
     private void OpenIngredientDrawer()
     {
-        _editingIngredientId = null;
-        _newIngredientName = string.Empty;
+        _newIngredient = new IngredientFormViewModel();
         _ingredientFormError = null;
         _isIngredientDrawerOpen = true;
     }
 
     private void OpenEditIngredientDrawer(IngredientViewModel ingredient)
     {
-        _editingIngredientId = ingredient.IngredientId;
-        _newIngredientName = ingredient.IngredientName;
+        _newIngredient = new IngredientFormViewModel
+        {
+            IngredientId = ingredient.IngredientId,
+            IngredientName = ingredient.IngredientName
+        };
+
         _ingredientFormError = null;
         _isIngredientDrawerOpen = true;
     }
@@ -347,12 +351,11 @@
     private void CloseIngredientDrawer()
     {
         _isIngredientDrawerOpen = false;
-        _editingIngredientId = null;
     }
 
     private void SaveIngredient()
     {
-        var ingredientName = _newIngredientName.Trim();
+        var ingredientName = _newIngredient.IngredientName.Trim();
 
         if (string.IsNullOrWhiteSpace(ingredientName))
         {
@@ -361,7 +364,7 @@
         }
 
         var alreadyExists = _availableIngredients.Any(i =>
-            i.IngredientId != _editingIngredientId &&
+            i.IngredientId != _newIngredient.IngredientId &&
             string.Equals(
                 i.IngredientName,
                 ingredientName,
@@ -373,10 +376,11 @@
             return;
         }
 
-        if (_editingIngredientId.HasValue)
+        if (_newIngredient.IngredientId.HasValue)
         {
+            // Modifica di un ingrediente esistente
             var index = _availableIngredients.FindIndex(
-                i => i.IngredientId == _editingIngredientId.Value);
+                i => i.IngredientId == _newIngredient.IngredientId.Value);
 
             if (index < 0)
             {
@@ -385,11 +389,12 @@
             }
 
             _availableIngredients[index] = new IngredientViewModel(
-                _editingIngredientId.Value,
+                _newIngredient.IngredientId.Value,
                 ingredientName);
         }
         else
         {
+            // Inserimento di un nuovo ingrediente
             var newIngredient = new IngredientViewModel(
                 _availableIngredients.Count == 0
                     ? 1
@@ -433,12 +438,12 @@
         _ingredientDeleteError = null;
     }
 
-    private NewDishModel _newDish = new();
+    private DishFormViewModel _newDish = new();
 
     private void OpenDishDrawer()
     {
         _editingDishId = null;
-        _newDish = new NewDishModel();
+        _newDish = new DishFormViewModel();
         _dishformError = null;
         _isDishDrawerOpen = true;
     }
@@ -447,8 +452,9 @@
     {
         _editingDishId = dish.DishId;
 
-        _newDish = new NewDishModel
+        _newDish = new DishFormViewModel
         {
+            DishId = dish.DishId,
             DishName = dish.DishName,
             Description = dish.Description,
             CategoryId = dish.CategoryId,

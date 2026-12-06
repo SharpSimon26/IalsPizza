@@ -1,4 +1,4 @@
-namespace IalsPizza.Application.Models;
+namespace IalsPizza.Application.DTOs.Dish;
 
 public record DishDto(
     int DishId, 

@@ -1,3 +1,4 @@
+@using IalsPizza.Web.ViewModels
 @if (IsOpen)
 {
     <div class="drawer-backdrop" @onclick="OnClose">
@@ -31,8 +32,7 @@
 
                     <input id="ingredientName"
                            type="text"
-                           value="@IngredientName"
-                           @oninput="HandleNameChanged"
+                           @bind="@Model.IngredientName"
                            placeholder="Es. Rosmarino"
                            maxlength="255"
                            required />
@@ -74,11 +74,8 @@
     [Parameter]
     public bool IsEditing { get; set; }
 
-    [Parameter]
-    public string IngredientName { get; set; } = string.Empty;
-
-    [Parameter]
-    public EventCallback<string> IngredientNameChanged { get; set; }
+    [Parameter, EditorRequired]
+    public IngredientFormViewModel Model { get; set; } = new();
 
     [Parameter]
     public string? ErrorMessage { get; set; }
@@ -88,10 +85,4 @@
 
     [Parameter]
     public EventCallback OnClose { get; set; }
-
-    private Task HandleNameChanged(ChangeEventArgs args)
-    {
-        return IngredientNameChanged.InvokeAsync(
-            args.Value?.ToString() ?? string.Empty);
-    }
 }
