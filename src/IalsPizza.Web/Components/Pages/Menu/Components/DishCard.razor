@@ -5,7 +5,7 @@
     <div class="dish-card-header">
 
         <div class="dish-icon">
-            <i class="bi @Model.Icon"></i>
+            <i class="bi @GetCategoryIcon()"></i>
         </div>
 
         <div class="dish-card-actions">
@@ -69,6 +69,9 @@
     [Parameter, EditorRequired]
     public DishViewModel Model { get; set; }
 
+    [Parameter, EditorRequired]
+    public IReadOnlyList<CategoryViewModel> Categories { get; set; }= [];
+
     [Parameter]
     public List<IngredientViewModel> AvailableIngredients { get; set; } = [];
 
@@ -78,5 +81,12 @@
     private Task HandleEdit()
     {
         return OnEdit.InvokeAsync(Model);
+    }
+
+    private string GetCategoryIcon()
+    {
+        return Categories
+            .FirstOrDefault(c => c.CategoryId == Model.CategoryId)
+            ?.IconName ?? "bi-egg-fried";
     }
 }

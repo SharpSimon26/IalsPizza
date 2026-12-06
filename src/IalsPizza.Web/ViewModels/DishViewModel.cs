@@ -7,5 +7,4 @@ public record DishViewModel(
     decimal UnitPrice, 
     bool IsAvailable, 
     List<int> Ingredients, 
-    int CategoryId,
-    string Icon);
+    int CategoryId);

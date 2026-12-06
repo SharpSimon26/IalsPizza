@@ -132,8 +132,9 @@
 
                 @foreach (var dish in FilteredDishes)
                 {
-                    <DishCard AvailableIngredients="@_availableIngredients"
-                              Model="@dish"
+                    <DishCard Model="@dish"
+                              Categories = "@_categories"
+                              AvailableIngredients="@_availableIngredients"
                               OnEdit="OpenEditDishDrawer" />
                 }
 
@@ -252,8 +253,7 @@
             UnitPrice: 7.50m, 
             IsAvailable: true, 
             Ingredients: [1, 2, 3],
-            CategoryId: 1,
-            Icon: "bi-egg-fried"
+            CategoryId: 1
         ),
 
         new DishViewModel (
@@ -263,28 +263,33 @@
             UnitPrice: 6.50m, 
             IsAvailable: true, 
             Ingredients: [1, 4, 5],
-            CategoryId: 1,
-            Icon: "bi-egg-fried"
+            CategoryId: 1
         ),
 
-        new(3, "Diavola", "Pizza dal gusto deciso con salame piccante.",
-            9.00m, true, [1, 2, 6], 1, "bi-egg-fried"),
-
+        new DishViewModel(
+            DishId: 3, 
+            DishName: "Diavola", 
+            Description: "Pizza dal gusto deciso con salame piccante.",
+            UnitPrice: 9.00m, 
+            IsAvailable: true,
+            Ingredients: [1, 2, 6], 
+            CategoryId: 1
+        ),
 /*
-        new(4, "Quattro Formaggi", "Una combinazione cremosa di formaggi selezionati.",
-            9.50m, true, ["Mozzarella", "Gorgonzola", "Fontina", "Grana"], "Pizze", "bi-egg-fried"),
+        new DishViewModel(DishId: 4, DishName: "Quattro Formaggi", Description: "Una combinazione cremosa di formaggi selezionati.",
+            UnitPrice: 9.50m, IsAvailable: true, ["Mozzarella", "Gorgonzola", "Fontina", "Grana"], CategoryId: 1, Icon: "bi-egg-fried"),
 
-        new(5, "Capricciosa", "Una pizza ricca con ingredienti della tradizione.",
-            10.00m, false, ["Pomodoro", "Mozzarella", "Prosciutto", "Funghi", "Carciofi"], "Pizze", "bi-egg-fried"),
+        new DishViewModel(DishId: 5, DishName: "Capricciosa", Description: "Una pizza ricca con ingredienti della tradizione.",
+            UnitPrice: 10.00m, IsAvailable: false, ["Pomodoro", "Mozzarella", "Prosciutto", "Funghi", "Carciofi"], CategoryId: 1, Icon: "bi-egg-fried"),
 
         new(6, "Patatine fritte", "Croccanti patatine fritte, ideali da condividere.",
-            4.00m, true, ["Patate", "Sale"], "Fritti", "bi-basket2"),
+            4.00m, true, ["Patate", "Sale"], 5, "bi-basket2"),
 
         new(7, "Coca Cola", "Bibita analcolica servita fredda.",
-            3.00m, true, ["Acqua", "Zucchero", "Aromi"], "Bevande", "bi-cup-straw"),
+            3.00m, true, ["Acqua", "Zucchero", "Aromi"], 3, "bi-cup-straw"),
 
         new(8, "Tiramisù", "Dolce al cucchiaio con caffè e mascarpone.",
-            5.00m, false, ["Mascarpone", "Caffè", "Savoiardi", "Cacao"], "Dolci", "bi-cake2")
+            5.00m, false, ["Mascarpone", "Caffè", "Savoiardi", "Cacao"], 4, "bi-cake2")
 */
     ];
 
@@ -517,8 +522,7 @@
                 _newDish.UnitPrice,
                 _newDish.IsAvailable,
                 _newDish.Ingredients.ToList(),
-                _newDish.CategoryId,
-                icon
+                _newDish.CategoryId
             );
         }
         else
@@ -531,8 +535,7 @@
                 _newDish.UnitPrice,
                 _newDish.IsAvailable,
                 _newDish.Ingredients.ToList(),
-                _newDish.CategoryId,
-                icon
+                _newDish.CategoryId
             );
 
             _dishes.Add(newDish);

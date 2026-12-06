@@ -6,6 +6,5 @@ public record DishDto(
     string Description, 
     decimal UnitPrice, 
     bool IsAvailable, 
-    List<int> Ingredients, 
-    int CategoryId,
-    string Icon);
+    IReadOnlyList<int> Ingredients, 
+    int CategoryId);

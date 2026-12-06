@@ -2,7 +2,7 @@
 
 <a href="@(Model.IsOccupied
     ? $"/orders/{Model.OrderId}"
-    : $"/orders/new?tableId={Model.TableId}")"
+    : $"/orders/new/{Model.TableId}")"
     class="table-card @(Model.IsOccupied ? "occupied" : "free")">
 
     <div class="table-card-header">
