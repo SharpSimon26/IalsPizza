@@ -1,0 +1,179 @@
+@using IalsPizza.Application.Models
+@using IalsPizza.Web.ViewModels
+
+@if (IsOpen)
+{
+    <div class="drawer-backdrop" @onclick="@OnClose">
+
+        <aside class="dish-drawer" @onclick:stopPropagation>
+
+            <div class="drawer-header">
+                <div>
+                    <h2>@(IsEditing
+                        ? "Modifica piatto" 
+                        : "Nuovo piatto")</h2>
+                    <span>Inserisci i dettagli del prodotto.</span>
+                </div>
+
+                <button type="button"
+                        class="drawer-close"
+                        @onclick="@OnClose"
+                        aria-label="Chiudi pannello">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <form class="dish-form" @onsubmit="@OnSave" @onsubmit:preventDefault>
+
+                <div class="form-field">
+                    <label for="dishName">Nome piatto *</label>
+                    <input id="dishName"
+                        type="text"
+                        @bind="Model.DishName"
+                        placeholder="Es. Pizza Prosciutto e Funghi"
+                        maxlength="150"
+                        required />
+                </div>
+
+                <div class="form-field">
+                    <label for="dishDescription">Descrizione</label>
+                    <textarea id="dishDescription"
+                            @bind="Model.Description"
+                            placeholder="Descrivi brevemente il piatto..."
+                            maxlength="255"
+                            rows="3"></textarea>
+                </div>
+
+                <div class="form-field">
+                    <label for="dishCategory">Categoria *</label>
+                    <select id="dishCategory"
+                            @bind="Model.CategoryId">
+                        <option value="">Seleziona una categoria</option>
+                        @foreach (var category in Categories)
+                        {
+                            <option value="@category.CategoryId">@category.CategoryName</option>
+                        }
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="dishPrice">Prezzo (€) *</label>
+                    <input id="dishPrice"
+                        type="number"
+                        @bind="Model.UnitPrice"
+                        min="0"
+                        step="0.01"
+                        required />
+                </div>
+
+                <div class="form-field">
+                    <div class="ingredient-heading">
+                        <label>Ingredienti</label>
+                        <span>@Model.Ingredients.Count selezionati</span>
+                    </div>
+
+                    <span class="form-hint">
+                        Seleziona gli ingredienti associati al piatto.
+                    </span>
+
+                    <div class="ingredient-options">
+                        @foreach (var ingredient in AvailableIngredients)
+                        {
+                            <label class="ingredient-option" @key="ingredient.IngredientId">
+                                <input type="checkbox"
+                                    checked="@Model.Ingredients.Contains(ingredient.IngredientId)"
+                                    @onchange="args => ToggleIngredient(
+                                        ingredient.IngredientId,
+                                        args.Value is bool selected && selected)" />
+
+                                <span>
+                                    <i class="bi bi-check2"></i>
+                                    @ingredient.IngredientName
+                                </span>
+                            </label>
+                        }
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label class="availability-option">
+                        <span>
+                            <strong>Disponibile nel menu</strong>
+                            <small>Il piatto sarà ordinabile dai clienti.</small>
+                        </span>
+
+                        <input type="checkbox" @bind="Model.IsAvailable" />
+                    </label>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+                {
+                    <div class="form-error">
+                        <i class="bi bi-exclamation-circle"></i>
+                        @ErrorMessage
+                    </div>
+                }
+
+                <div class="drawer-footer">
+                    <button type="button"
+                            class="drawer-cancel"
+                            @onclick="OnClose">
+                        Annulla
+                    </button>
+
+                    <button type="submit" class="drawer-save">
+                        <i class="bi bi-check-lg"></i>
+                        @(IsEditing ? "Salva modifiche" : "Salva piatto")
+                    </button>
+                </div>
+
+            </form>
+
+        </aside>
+
+    </div>
+}
+
+@code {
+    [Parameter]
+    public bool IsOpen { get; set; }
+
+    [Parameter]
+    public bool IsEditing { get; set; }
+
+    [Parameter, EditorRequired]
+    public NewDishModel Model { get; set; } = new();
+
+    [Parameter]
+    public List<CategoryViewModel> Categories { get; set; } = [];
+
+    [Parameter]
+    public List<IngredientViewModel> AvailableIngredients { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<int> OnToggleIngredient { get; set; }
+
+    [Parameter]
+    public string? ErrorMessage { get; set; }
+
+    [Parameter]
+    public EventCallback OnSave { get; set; }
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    private void ToggleIngredient(int ingredientId, bool selected)
+    {
+        if (selected)
+        {
+            if (!Model.Ingredients.Contains(ingredientId))
+            {
+                Model.Ingredients.Add(ingredientId);
+            }
+        }
+        else
+        {
+            Model.Ingredients.Remove(ingredientId);
+        }
+    }
+}

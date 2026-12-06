@@ -1,0 +1,82 @@
+@using IalsPizza.Web.ViewModels
+
+<article class="dish-card @(Model.IsAvailable ? "" : "unavailable")">
+
+    <div class="dish-card-header">
+
+        <div class="dish-icon">
+            <i class="bi @Model.Icon"></i>
+        </div>
+
+        <div class="dish-card-actions">
+
+            <span class="dish-status @(Model.IsAvailable ? "status-available" : "status-unavailable")">
+                <i class="bi @(Model.IsAvailable ? "bi-check-circle-fill" : "bi-slash-circle-fill")"></i>
+                @(Model.IsAvailable ? "Disponibile" : "Non disponibile")
+            </span>
+
+            <button type="button"
+                    class="dish-edit-button"
+                    title="Modifica piatto"
+                    aria-label="@($"Modifica {Model.DishName}")"
+                    @onclick="HandleEdit">
+                <i class="bi bi-pencil"></i>
+            </button>
+
+        </div>
+
+    </div>
+
+    <div class="dish-card-body">
+
+        <h3>@Model.DishName</h3>
+
+        <p class="dish-description">
+            @Model.Description
+        </p>
+
+        <div class="dish-ingredients">
+
+            <span class="ingredients-label">Ingredienti</span>
+
+            <div class="ingredient-list">
+                @foreach (var ingredientId in Model.Ingredients)
+                {
+                    var ingredient = AvailableIngredients
+                        .FirstOrDefault(i => i.IngredientId == ingredientId);
+
+                    if (ingredient is not null)
+                    {
+                        <span class="ingredient-tag">
+                            @ingredient.IngredientName
+                        </span>
+                    }
+                }
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="dish-card-footer">
+        <span>Prezzo</span>
+        <strong>@Model.UnitPrice.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("it-IT"))</strong>
+    </div>
+
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public DishViewModel Model { get; set; } = default!;
+
+    [Parameter]
+    public List<IngredientViewModel> AvailableIngredients { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<DishViewModel> OnEdit { get; set; }
+
+    private Task HandleEdit()
+    {
+        return OnEdit.InvokeAsync(Model);
+    }
+}

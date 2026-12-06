@@ -1,6 +1,6 @@
 ﻿namespace IalsPizza.Web.ViewModels;
 
-internal sealed record CategoryViewModel(
+public sealed record CategoryViewModel(
     int CategoryId,
     string CategoryName,
     string IconName);

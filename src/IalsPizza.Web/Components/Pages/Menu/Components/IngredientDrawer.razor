@@ -1,0 +1,97 @@
+@if (IsOpen)
+{
+    <div class="drawer-backdrop" @onclick="OnClose">
+        <aside class="dish-drawer" @onclick:stopPropagation>
+
+            <div class="drawer-header">
+                <div>
+                    <h2>@(IsEditing
+                        ? "Modifica ingrediente"
+                        : "Nuovo ingrediente")</h2>
+
+                    <span>@(IsEditing
+                        ? "Modifica il nome dell'ingrediente selezionato."
+                        : "Inserisci il nome del nuovo ingrediente.")</span>
+                </div>
+
+                <button type="button"
+                        class="drawer-close"
+                        @onclick="OnClose"
+                        aria-label="Chiudi pannello">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <form class="dish-form"
+                  @onsubmit="OnSave"
+                  @onsubmit:preventDefault>
+
+                <div class="form-field">
+                    <label for="ingredientName">Nome ingrediente *</label>
+
+                    <input id="ingredientName"
+                           type="text"
+                           value="@IngredientName"
+                           @oninput="HandleNameChanged"
+                           placeholder="Es. Rosmarino"
+                           maxlength="255"
+                           required />
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+                {
+                    <div class="form-error">
+                        <i class="bi bi-exclamation-circle"></i>
+                        @ErrorMessage
+                    </div>
+                }
+
+                <div class="drawer-footer">
+
+                    <button type="button"
+                            class="drawer-cancel"
+                            @onclick="OnClose">
+                        Annulla
+                    </button>
+
+                    <button type="submit" class="drawer-save">
+                        <i class="bi bi-check-lg"></i>
+                        @(IsEditing ? "Salva modifiche" : "Salva ingrediente")
+                    </button>
+
+                </div>
+
+            </form>
+
+        </aside>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public bool IsOpen { get; set; }
+
+    [Parameter]
+    public bool IsEditing { get; set; }
+
+    [Parameter]
+    public string IngredientName { get; set; } = string.Empty;
+
+    [Parameter]
+    public EventCallback<string> IngredientNameChanged { get; set; }
+
+    [Parameter]
+    public string? ErrorMessage { get; set; }
+
+    [Parameter]
+    public EventCallback OnSave { get; set; }
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    private Task HandleNameChanged(ChangeEventArgs args)
+    {
+        return IngredientNameChanged.InvokeAsync(
+            args.Value?.ToString() ?? string.Empty);
+    }
+}

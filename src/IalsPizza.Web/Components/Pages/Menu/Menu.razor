@@ -1,6 +1,7 @@
 ﻿@page "/menu"
 @using IalsPizza.Application.Interfaces.Queries
 @using IalsPizza.Application.Models
+@using IalsPizza.Web.Components.Pages.Menu.Components
 @using IalsPizza.Web.ViewModels
 @inject IJSRuntime JS
 @inject ICategoryQueries categoryQueries
@@ -21,7 +22,7 @@
 
         @if (_currentSection == MenuSection.Dishes)
         {
-            <button class="add-dish-button" @onclick="OpenDrawer">
+            <button class="add-dish-button" @onclick="OpenDishDrawer">
                 <i class="bi bi-plus-lg"></i>
                 Nuovo piatto
             </button>
@@ -130,70 +131,9 @@
 
                 @foreach (var dish in FilteredDishes)
                 {
-                    <article class="dish-card @(dish.IsAvailable ? "" : "unavailable")">
-
-                        <div class="dish-card-header">
-
-                            <div class="dish-icon">
-                                <i class="bi @dish.Icon"></i>
-                            </div>
-
-                            <div class="dish-card-actions">
-
-                                <span class="dish-status @(dish.IsAvailable ? "status-available" : "status-unavailable")">
-                                    <i class="bi @(dish.IsAvailable ? "bi-check-circle-fill" : "bi-slash-circle-fill")"></i>
-                                    @(dish.IsAvailable ? "Disponibile" : "Non disponibile")
-                                </span>
-
-                                <button type="button"
-                                        class="dish-edit-button"
-                                        title="Modifica piatto"
-                                        aria-label="@($"Modifica {dish.DishName}")"
-                                        @onclick="() => OpenEditDrawer(dish)">
-                                    <i class="bi bi-pencil"></i>
-                                </button>
-
-                            </div>
-
-                        </div>
-
-                        <div class="dish-card-body">
-
-                            <h3>@dish.DishName</h3>
-
-                            <p class="dish-description">
-                                @dish.Description
-                            </p>
-
-                            <div class="dish-ingredients">
-
-                                <span class="ingredients-label">Ingredienti</span>
-
-                                <div class="ingredient-list">
-                                    @foreach (var ingredientId in dish.Ingredients)
-                                    {
-                                        var ingredient = _availableIngredients
-                                            .FirstOrDefault(i => i.IngredientId == ingredientId);
-
-                                        if (ingredient is not null)
-                                        {
-                                            <span class="ingredient-tag">
-                                                @ingredient.IngredientName
-                                            </span>
-                                        }
-                                    }
-                                </div>
-
-                            </div>
-
-                        </div>
-
-                        <div class="dish-card-footer">
-                            <span>Prezzo</span>
-                            <strong>@dish.UnitPrice.ToString("C", System.Globalization.CultureInfo.GetCultureInfo("it-IT"))</strong>
-                        </div>
-
-                    </article>
+                    <DishCard AvailableIngredients="@_availableIngredients"
+                              Model="@dish"
+                              OnEdit="OpenEditDishDrawer" />
                 }
 
             </div>
@@ -236,32 +176,9 @@
 
                 @foreach (var ingredient in _availableIngredients.OrderBy(i => i.IngredientName))
                 {
-                    <article class="ingredient-management-card" @key="ingredient.IngredientId">
-                        <div class="ingredient-management-info">
-                            <div class="ingredient-management-icon">
-                                <i class="bi bi-tag"></i>
-                            </div>
-                            <strong>@ingredient.IngredientName</strong>
-                        </div>
-
-                        <div class="ingredient-management-actions">
-                            <button type="button"
-                                    class="dish-edit-button"
-                                    title="Modifica ingrediente"
-                                    aria-label="@($"Modifica {ingredient.IngredientName}")"
-                                    @onclick="() => OpenEditIngredientDrawer(ingredient)">
-                                <i class="bi bi-pencil"></i>
-                            </button>
-
-                            <button type="button"
-                                    class="dish-edit-button ingredient-delete-button"
-                                    title="Elimina ingrediente"
-                                    aria-label="@($"Elimina {ingredient.IngredientName}")"
-                                    @onclick="() => DeleteIngredientAsync(ingredient)">
-                                <i class="bi bi-trash"></i>
-                            </button>
-                        </div>
-                    </article>
+                    <IngredientCard Model="@ingredient"
+                                    OnEdit="OpenEditIngredientDrawer"
+                                    OnDelete="DeleteIngredientAsync" />
                 }
 
             </div>
@@ -269,208 +186,21 @@
         </section>
     }
 
-    @if (_isDrawerOpen)
-    {
-        <div class="drawer-backdrop" @onclick="CloseDrawer">
+    <DishDrawer IsOpen="@_isDishDrawerOpen"
+                IsEditing="_editingDishId.HasValue"
+                Model="@_newDish"
+                Categories="@_categories"
+                AvailableIngredients="@_availableIngredients"
+                ErrorMessage="@_dishformError"
+                OnSave="SaveDish"
+                OnClose="CloseDishDrawer" />
 
-            <aside class="dish-drawer" @onclick:stopPropagation>
-
-                <div class="drawer-header">
-                    <div>
-                        <h2>@(_editingDishId.HasValue ? "Modifica piatto" : "Nuovo piatto")</h2>
-                        <span>Inserisci i dettagli del prodotto.</span>
-                    </div>
-
-                    <button type="button"
-                            class="drawer-close"
-                            @onclick="CloseDrawer"
-                            aria-label="Chiudi pannello">
-                        <i class="bi bi-x-lg"></i>
-                    </button>
-                </div>
-
-                <form class="dish-form" @onsubmit="SaveDish" @onsubmit:preventDefault>
-
-                    <div class="form-field">
-                        <label for="dishName">Nome piatto *</label>
-                        <input id="dishName"
-                            type="text"
-                            @bind="_newDish.DishName"
-                            placeholder="Es. Pizza Prosciutto e Funghi"
-                            maxlength="150"
-                            required />
-                    </div>
-
-                    <div class="form-field">
-                        <label for="dishDescription">Descrizione</label>
-                        <textarea id="dishDescription"
-                                @bind="_newDish.Description"
-                                placeholder="Descrivi brevemente il piatto..."
-                                maxlength="255"
-                                rows="3"></textarea>
-                    </div>
-
-                    <div class="form-field">
-                        <label for="dishCategory">Categoria *</label>
-                        <select id="dishCategory"
-                                @bind="_newDish.CategoryId">
-                            <option value="">Seleziona una categoria</option>
-                            @foreach (var category in _categories)
-                            {
-                                <option value="@category.CategoryId">@category.CategoryName</option>
-                            }
-                        </select>
-                    </div>
-
-                    <div class="form-field">
-                        <label for="dishPrice">Prezzo (€) *</label>
-                        <input id="dishPrice"
-                            type="number"
-                            @bind="_newDish.UnitPrice"
-                            min="0"
-                            step="0.01"
-                            required />
-                    </div>
-
-                    <div class="form-field">
-                        <div class="ingredient-heading">
-                            <label>Ingredienti</label>
-                            <span>@_newDish.Ingredients.Count selezionati</span>
-                        </div>
-
-                        <span class="form-hint">
-                            Seleziona gli ingredienti associati al piatto.
-                        </span>
-
-                        <div class="ingredient-options">
-                            @foreach (var ingredient in _availableIngredients)
-                            {
-                                <label class="ingredient-option" @key="ingredient.IngredientId">
-                                    <input type="checkbox"
-                                        checked="@_newDish.Ingredients.Contains(ingredient.IngredientId)"
-                                        @onchange="args => ToggleIngredient(
-                                            ingredient.IngredientId,
-                                            args.Value is bool selected && selected)" />
-
-                                    <span>
-                                        <i class="bi bi-check2"></i>
-                                        @ingredient.IngredientName
-                                    </span>
-                                </label>
-                            }
-                        </div>
-                    </div>
-
-                    <div class="form-field">
-                        <label class="availability-option">
-                            <span>
-                                <strong>Disponibile nel menu</strong>
-                                <small>Il piatto sarà ordinabile dai clienti.</small>
-                            </span>
-
-                            <input type="checkbox" @bind="_newDish.IsAvailable" />
-                        </label>
-                    </div>
-
-                    @if (!string.IsNullOrWhiteSpace(_formError))
-                    {
-                        <div class="form-error">
-                            <i class="bi bi-exclamation-circle"></i>
-                            @_formError
-                        </div>
-                    }
-
-                    <div class="drawer-footer">
-                        <button type="button"
-                                class="drawer-cancel"
-                                @onclick="CloseDrawer">
-                            Annulla
-                        </button>
-
-                        <button type="submit" class="drawer-save">
-                            <i class="bi bi-check-lg"></i>
-                            @(_editingDishId.HasValue ? "Salva modifiche" : "Salva piatto")
-                        </button>
-                    </div>
-
-                </form>
-
-            </aside>
-
-        </div>
-    }
-
-    @if (_isIngredientDrawerOpen)
-    {
-        <div class="drawer-backdrop" @onclick="CloseIngredientDrawer">
-
-            <aside class="dish-drawer" @onclick:stopPropagation>
-
-                <div class="drawer-header">
-                    <div>
-                        <h2>@(_editingIngredientId.HasValue
-                            ? "Modifica ingrediente"
-                            : "Nuovo ingrediente")</h2>
-
-                        <span>@(_editingIngredientId.HasValue
-                            ? "Modifica il nome dell'ingrediente selezionato."
-                            : "Inserisci il nome del nuovo ingrediente.")</span>
-                    </div>
-
-                    <button type="button"
-                            class="drawer-close"
-                            @onclick="CloseIngredientDrawer"
-                            aria-label="Chiudi pannello">
-                        <i class="bi bi-x-lg"></i>
-                    </button>
-                </div>
-
-                <form class="dish-form"
-                    @onsubmit="SaveIngredient"
-                    @onsubmit:preventDefault>
-
-                    <div class="form-field">
-                        <label for="ingredientName">Nome ingrediente *</label>
-
-                        <input id="ingredientName"
-                            type="text"
-                            @bind="_newIngredientName"
-                            placeholder="Es. Rosmarino"
-                            maxlength="255"
-                            required />
-                    </div>
-
-                    @if (!string.IsNullOrWhiteSpace(_ingredientFormError))
-                    {
-                        <div class="form-error">
-                            <i class="bi bi-exclamation-circle"></i>
-                            @_ingredientFormError
-                        </div>
-                    }
-
-                    <div class="drawer-footer">
-
-                        <button type="button"
-                                class="drawer-cancel"
-                                @onclick="CloseIngredientDrawer">
-                            Annulla
-                        </button>
-
-                        <button type="submit" class="drawer-save">
-                            <i class="bi bi-check-lg"></i>
-                            @(_editingIngredientId.HasValue
-                                ? "Salva modifiche"
-                                : "Salva ingrediente")
-                        </button>
-
-                    </div>
-
-                </form>
-
-            </aside>
-
-        </div>
-    }
+    <IngredientDrawer IsOpen="@_isIngredientDrawerOpen"
+                      IsEditing="@_editingIngredientId.HasValue"
+                      @bind-IngredientName="_newIngredientName"
+                      ErrorMessage="@_ingredientFormError"
+                      OnSave="SaveIngredient"
+                      OnClose="CloseIngredientDrawer" />
 
 </div>
 
@@ -588,8 +318,10 @@
     }
 
     @* Drawer *@
-    private bool _isDrawerOpen;
-    private string? _formError;
+    private bool _isDishDrawerOpen;
+    private int? _editingDishId;
+    private string? _dishformError;
+
     private bool _isIngredientDrawerOpen;
     private string _newIngredientName = string.Empty;
     private int? _editingIngredientId;
@@ -703,17 +435,15 @@
 
     private NewDishModel _newDish = new();
 
-    private void OpenDrawer()
+    private void OpenDishDrawer()
     {
         _editingDishId = null;
         _newDish = new NewDishModel();
-        _formError = null;
-        _isDrawerOpen = true;
+        _dishformError = null;
+        _isDishDrawerOpen = true;
     }
 
-    private int? _editingDishId;
-
-    private void OpenEditDrawer(DishViewModel dish)
+    private void OpenEditDishDrawer(DishViewModel dish)
     {
         _editingDishId = dish.DishId;
 
@@ -727,47 +457,32 @@
             Ingredients = [.. dish.Ingredients]
         };
 
-        _formError = null;
-        _isDrawerOpen = true;
+        _dishformError = null;
+        _isDishDrawerOpen = true;
     }
 
-    private void CloseDrawer()
+    private void CloseDishDrawer()
     {
-        _isDrawerOpen = false;
-    }
-
-    private void ToggleIngredient(int ingredientId, bool selected)
-    {
-        if (selected)
-        {
-            if (!_newDish.Ingredients.Contains(ingredientId))
-            {
-                _newDish.Ingredients.Add(ingredientId);
-            }
-        }
-        else
-        {
-            _newDish.Ingredients.Remove(ingredientId);
-        }
+        _isDishDrawerOpen = false;
     }
 
     private void SaveDish()
     {
         if (string.IsNullOrWhiteSpace(_newDish.DishName))
         {
-            _formError = "Inserisci il nome del piatto.";
+            _dishformError = "Inserisci il nome del piatto.";
             return;
         }
 
         if (_newDish.CategoryId == 0)
         {
-            _formError = "Seleziona una categoria.";
+            _dishformError = "Seleziona una categoria.";
             return;
         }
 
         if (_newDish.UnitPrice < 0)
         {
-            _formError = "Il prezzo non può essere negativo.";
+            _dishformError = "Il prezzo non può essere negativo.";
             return;
         }
 
@@ -783,7 +498,7 @@
 
             if (index < 0)
             {
-                _formError = "Il piatto da modificare non è stato trovato.";
+                _dishformError = "Il piatto da modificare non è stato trovato.";
                 return;
             }
 
@@ -821,6 +536,6 @@
         }
 
         _editingDishId = null;
-        CloseDrawer();
+        CloseDishDrawer();
     }
 }

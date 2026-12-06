@@ -1,0 +1,48 @@
+@using IalsPizza.Web.ViewModels
+<article class="ingredient-management-card" @key="Model.IngredientId">
+    <div class="ingredient-management-info">
+        <div class="ingredient-management-icon">
+            <i class="bi bi-tag"></i>
+        </div>
+        <strong>@Model.IngredientName</strong>
+    </div>
+
+    <div class="ingredient-management-actions">
+        <button type="button"
+                class="dish-edit-button"
+                title="Modifica ingrediente"
+                aria-label="@($"Modifica {Model.IngredientName}")"
+                @onclick="HandleEdit">
+            <i class="bi bi-pencil"></i>
+        </button>
+
+        <button type="button"
+                class="dish-edit-button ingredient-delete-button"
+                title="Elimina ingrediente"
+                aria-label="@($"Elimina {Model.IngredientName}")"
+                @onclick="HandleDelete">
+            <i class="bi bi-trash"></i>
+        </button>
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public IngredientViewModel Model { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<IngredientViewModel> OnEdit { get; set; }
+
+    [Parameter]
+    public EventCallback<IngredientViewModel> OnDelete { get; set; }
+
+    private Task HandleEdit()
+    {
+        return OnEdit.InvokeAsync(Model);
+    }
+
+    private Task HandleDelete()
+    {
+        return OnDelete.InvokeAsync(Model);
+    }
+}

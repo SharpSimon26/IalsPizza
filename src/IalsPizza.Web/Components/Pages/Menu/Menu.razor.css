@@ -1,0 +1,338 @@
+.menu-page {
+    display: flex;
+    flex-direction: column;
+    gap: 26px;
+}
+
+.menu-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.menu-heading p {
+    margin: 0;
+    color: var(--app-muted);
+    font-size: .9rem;
+}
+
+/* Riepilogo */
+
+.menu-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.summary-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: 12px;
+}
+
+.summary-icon {
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 10px;
+    font-size: 1.3rem;
+}
+
+.summary-total {
+    background: var(--stat-orders-bg);
+    color: var(--stat-orders-color);
+}
+
+.summary-available {
+    background: var(--stat-tables-bg);
+    color: var(--stat-tables-color);
+}
+
+.summary-unavailable {
+    background: var(--stat-preparing-bg);
+    color: var(--stat-preparing-color);
+}
+
+.summary-card > div:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.summary-card span {
+    color: var(--app-muted);
+    font-size: .8rem;
+}
+
+.summary-card strong {
+    color: var(--app-text);
+    font-size: 1.45rem;
+    font-weight: 700;
+}
+
+/* Sezione menu */
+
+.menu-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.menu-section-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.menu-section-heading h2 {
+    margin: 0 0 5px;
+    color: var(--app-text);
+    font-size: 1.1rem;
+    font-weight: 650;
+}
+
+.menu-section-heading > div:first-child > span {
+    color: var(--app-muted);
+    font-size: .82rem;
+}
+
+/* Filtri */
+
+.menu-filters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Griglia prodotti */
+
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+/* Stato vuoto */
+
+.menu-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 45px 20px;
+    background: var(--app-surface);
+    border: 1px dashed var(--app-border);
+    border-radius: 12px;
+    text-align: center;
+}
+
+.menu-empty i {
+    margin-bottom: 5px;
+    color: var(--app-muted);
+    font-size: 2rem;
+}
+
+.menu-empty strong {
+    color: var(--app-text);
+    font-size: .95rem;
+}
+
+.menu-empty span {
+    color: var(--app-muted);
+    font-size: .8rem;
+}
+
+/* Pulsante nuovo piatto */
+
+.add-dish-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 10px 15px;
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    background: var(--accent);
+    color: #202b38;
+    font-size: .82rem;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background .2s ease, transform .2s ease;
+}
+
+.add-dish-button i {
+    display: inline-block;
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.add-dish-button:hover {
+    background: var(--accent-hover);
+    transform: translateY(-1px);
+}
+
+/* Menu navigation */
+
+.menu-tabs {
+    display: flex;
+    gap: 6px;
+    width: fit-content;
+    padding: 5px;
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: 10px;
+}
+
+.menu-tab {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 15px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--app-muted);
+    font-size: .82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s, color .2s;
+}
+
+.menu-tab:hover {
+    background: var(--app-bg);
+    color: var(--app-text);
+}
+
+.menu-tab.active {
+    background: var(--accent);
+    color: #202b38;
+}
+
+.menu-tab i {
+    font-size: 1rem;
+}
+
+/* Ingredient management */
+
+.ingredient-management-section {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.ingredient-management-count {
+    color: var(--app-muted);
+    font-size: .8rem;
+    font-weight: 500;
+}
+
+.ingredient-management-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+    .ingredient-management-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 576px) {
+    .menu-tabs {
+        width: 100%;
+    }
+
+    .menu-tab {
+        flex: 1;
+    }
+
+    .ingredient-management-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Responsive */
+
+@media (max-width: 1100px) {
+    .menu-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 768px) {
+    .menu-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .menu-filters {
+        width: 100%;
+    }
+
+    .menu-section-heading > div:first-child
+    {
+        display: none;
+    }
+}
+
+@media (max-width: 576px) {
+    .menu-summary {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .summary-card {
+        padding: 14px 16px;
+    }
+
+    .summary-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 1.1rem;
+    }
+
+    .summary-card strong {
+        font-size: 1.2rem;
+    }
+
+    .menu-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .dish-card {
+        padding: 16px;
+    }
+
+    .menu-filters {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+    }
+
+    .filter-button {
+        justify-content: center;
+        gap: 5px;
+        padding: 8px 5px;
+        font-size: .7rem;
+    }
+
+    .filter-button span {
+        min-width: 18px;
+    }
+}

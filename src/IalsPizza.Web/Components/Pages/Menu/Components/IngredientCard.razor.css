@@ -1,0 +1,80 @@
+.ingredient-management-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    background: var(--app-bg);
+    color: var(--accent-hover);
+    font-size: 1rem;
+}
+
+.ingredient-management-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 68px;
+    padding: 15px;
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: 10px;
+}
+
+.ingredient-management-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.ingredient-management-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.ingredient-management-card strong {
+    color: var(--app-text);
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.ingredient-management-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.ingredient-delete-button {
+    color: #dc3545;
+}
+
+.ingredient-delete-button:hover {
+    color: #fff;
+    background: #dc3545;
+    border-color: #dc3545;
+}
+
+.dish-edit-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border: 1px solid var(--app-border);
+    border-radius: 7px;
+    background: var(--app-surface);
+    color: var(--app-muted);
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.dish-edit-button:hover {
+    border-color: var(--accent);
+    background: var(--app-bg);
+    color: var(--accent-hover);
+}

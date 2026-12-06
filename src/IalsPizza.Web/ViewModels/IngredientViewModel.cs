@@ -1,5 +1,5 @@
 ﻿namespace IalsPizza.Web.ViewModels;
 
-internal sealed record IngredientViewModel(
+public sealed record IngredientViewModel(
     int IngredientId,
     string IngredientName);

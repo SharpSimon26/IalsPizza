@@ -1,4 +1,4 @@
-namespace IalsPizza.Application.Models;
+namespace IalsPizza.Web.ViewModels;
 
 public record DishViewModel(
     int DishId, 

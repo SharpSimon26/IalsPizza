@@ -1,0 +1,158 @@
+.dish-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 18px;
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: 12px;
+    transition: border-color .2s ease, transform .2s ease;
+}
+
+.dish-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.dish-card.unavailable {
+    opacity: .75;
+}
+
+.dish-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 17px;
+}
+
+.dish-icon {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: var(--stat-orders-bg);
+    color: var(--stat-orders-color);
+    font-size: 1.35rem;
+}
+
+.dish-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-size: .68rem;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.dish-card-body {
+    flex: 1;
+}
+
+.dish-card-body h3 {
+    margin: 0 0 7px;
+    color: var(--app-text);
+    font-size: 1rem;
+    font-weight: 650;
+}
+
+.dish-description {
+    min-height: 40px;
+    margin: 0 0 18px;
+    color: var(--app-muted);
+    font-size: .8rem;
+    line-height: 1.5;
+}
+
+.dish-ingredients {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.dish-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.dish-edit-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border: 1px solid var(--app-border);
+    border-radius: 7px;
+    background: var(--app-surface);
+    color: var(--app-muted);
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.dish-edit-button:hover {
+    border-color: var(--accent);
+    background: var(--app-bg);
+    color: var(--accent-hover);
+}
+
+/* Prezzo */
+
+.dish-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid var(--app-border);
+}
+
+.dish-card-footer span {
+    color: var(--app-muted);
+    font-size: .78rem;
+}
+
+.dish-card-footer strong {
+    color: var(--app-text);
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.status-available {
+    background: var(--status-ready-bg);
+    color: var(--status-ready-color);
+}
+
+.status-unavailable {
+    background: var(--status-preparing-bg);
+    color: var(--status-preparing-color);
+}
+
+.ingredients-label {
+    color: var(--app-muted);
+    font-size: .72rem;
+    font-weight: 650;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.ingredient-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.ingredient-tag {
+    padding: 5px 8px;
+    border: 1px solid var(--app-border);
+    border-radius: 6px;
+    color: var(--app-text);
+    background: var(--app-bg);
+    font-size: .7rem;
+}
