@@ -1,7 +1,7 @@
 using IalsPizza.Domain.Entities;
 using IalsPizza.Domain.Repositories;
 using IalsPizza.Application.DTOs.Ingredient;
-using IalsPizza.Application.Interfaces;
+using IalsPizza.Application.Interfaces.Repositories;
 
 namespace IalsPizza.Application.Services;
 
@@ -47,7 +47,7 @@ public class IngredientApplicationService : IIngredientApplicationService
 
         ingredient.Rename(request.IngredientName);
 
-        if (await _ingredientRepository.ExistsByNameAsync(ingredient.IngredientName, excludeId: ingredient.IngredientID, cancellationToken: cancellationToken))
+        if (await _ingredientRepository.ExistsByNameAsync(ingredient.IngredientName, excludeId: ingredient.IngredientId, cancellationToken: cancellationToken))
         {
             throw new InvalidOperationException($"Esiste già un altro ingrediente chiamato '{ingredient.IngredientName}'.");
         }
@@ -64,6 +64,6 @@ public class IngredientApplicationService : IIngredientApplicationService
 
     private static IngredientDto MapToDto(Ingredient ingredient)
     {
-        return new IngredientDto(ingredient.IngredientID, ingredient.IngredientName);
+        return new IngredientDto(ingredient.IngredientId, ingredient.IngredientName);
     }
 }

@@ -21,7 +21,7 @@ public partial class Category
     {
         return new Category
         {
-            CategoryID = categoryId,
+            CategoryId = categoryId,
             CategoryName = categoryName,
             CategoryIcon = categoryIcon
         };
@@ -29,7 +29,7 @@ public partial class Category
 
     public void AssignId(int id)
     {
-        if (CategoryID != 0)
+        if (CategoryId != 0)
         {
             throw new InvalidOperationException("L'ID è già stato assegnato.");
         }
@@ -39,7 +39,7 @@ public partial class Category
             throw new ArgumentException("ID non valido.");
         }
 
-        CategoryID = id;
+        CategoryId = id;
     }
 
     public void Rename(string newName)

@@ -3,7 +3,7 @@ namespace IalsPizza.Web.ViewModels;
 public record DishViewModel(
     int DishId, 
     string DishName, 
-    string Description, 
+    string? Description, 
     decimal UnitPrice, 
     bool IsAvailable, 
     List<int> Ingredients, 

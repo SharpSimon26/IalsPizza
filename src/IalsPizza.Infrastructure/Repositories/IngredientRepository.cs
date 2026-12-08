@@ -2,6 +2,7 @@ using Dapper;
 using IalsPizza.Domain.Entities;
 using IalsPizza.Domain.Repositories;
 using IalsPizza.Infrastructure.Database;
+using IalsPizza.Infrastructure.Models;
 using System.Data;
 
 namespace IalsPizza.Infrastructure.Repositories;
@@ -56,6 +57,32 @@ public class IngredientRepository : AbstractRepository, IIngredientRepository
         return exists.HasValue;
     }
 
+    public async Task<bool> ExistAllAsync(IEnumerable<int> ingredientIds, CancellationToken cancellationToken = default)
+    {
+        var ids = ingredientIds.Distinct().ToArray();
+
+        if (ids.Length == 0)
+        {
+            return true;
+        }
+
+        using IDbConnection conn = await CreateConnectionAsync(cancellationToken);
+
+        const string sql = """
+            select count(*)
+            from Ingredients
+            where IngredientID in @IngredientIds;
+            """;
+
+        var count = await conn.ExecuteScalarAsync<int>(
+            new CommandDefinition(
+                sql,
+                new { IngredientIds = ids },
+                cancellationToken: cancellationToken));
+
+        return count == ids.Length;
+    }
+
     public async Task AddAsync(Ingredient ingredient, CancellationToken cancellationToken = default)
     {
         using IDbConnection conn = await CreateConnectionAsync(cancellationToken);
@@ -86,7 +113,7 @@ public class IngredientRepository : AbstractRepository, IIngredientRepository
         await conn.ExecuteAsync(
             new CommandDefinition(
                 sql,
-                new { ingredient.IngredientName, ingredient.IngredientID },
+                new { ingredient.IngredientName, ingredient.IngredientId },
                 cancellationToken: cancellationToken
         ));
     }
@@ -103,6 +130,4 @@ public class IngredientRepository : AbstractRepository, IIngredientRepository
                 cancellationToken: cancellationToken
             ));
     }
-
-    private sealed record IngredientRow(int IngredientID, string IngredientName);
 }

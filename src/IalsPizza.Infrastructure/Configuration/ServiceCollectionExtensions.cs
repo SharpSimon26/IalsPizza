@@ -19,6 +19,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICategoryRepository, CategoryRepository>();
 
         // Dishes
+        services.AddScoped<IDishQueries, DishQueries>();
         services.AddScoped<IDishRepository, DishRepository>();
 
         // Ingredients

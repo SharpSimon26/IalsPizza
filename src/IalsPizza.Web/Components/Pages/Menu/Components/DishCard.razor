@@ -17,7 +17,7 @@
 
             <button type="button"
                     class="dish-edit-button"
-                    title="Modifica piatto"
+                    title="@($"Modifica {Model.DishName}")"
                     aria-label="@($"Modifica {Model.DishName}")"
                     @onclick="HandleEdit">
                 <i class="bi bi-pencil"></i>
@@ -87,6 +87,6 @@
     {
         return Categories
             .FirstOrDefault(c => c.CategoryId == Model.CategoryId)
-            ?.IconName ?? "bi-egg-fried";
+            ?.CategoryIcon ?? "bi-egg-fried";
     }
 }

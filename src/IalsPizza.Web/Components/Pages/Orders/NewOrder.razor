@@ -1,0 +1,70 @@
+@page "/orders/new/{TableId:int}"
+
+@using IalsPizza.Web.ViewModels
+
+<PageTitle>IAL's Pizza | Nuovo ordine</PageTitle>
+
+<div class="new-order-page">
+
+    <div class="new-order-heading">
+        <div>
+            <h1>Nuovo ordine</h1>
+            <p>Seleziona i prodotti da aggiungere all'ordine.</p>
+        </div>
+
+        @if (_table is not null)
+        {
+            <div class="new-order-table">
+                <i class="bi bi-grid"></i>
+                <span>@_table.TableCode</span>
+                <span class="table-status status-free">Libero</span>
+            </div>
+        }
+    </div>
+
+    @if (_table is null)
+    {
+        <div class="new-order-error">
+            <i class="bi bi-exclamation-circle"></i>
+            <strong>Tavolo non trovato</strong>
+            <span>Il tavolo selezionato non esiste o non è disponibile.</span>
+        </div>
+    }
+    else
+    {
+        <section class="new-order-content">
+            <!-- In seguito inseriremo qui menu e riepilogo ordine. -->
+        </section>
+    }
+
+</div>
+
+@code {
+    [Parameter]
+    public int TableId { get; set; }
+
+    private TableViewModel? _table;
+
+    // Dati temporanei: in seguito saranno recuperati tramite Application.
+    private readonly List<TableViewModel> _tables =
+    [
+        new(1, "Tavolo 1"),
+        new(2, "Tavolo 2", 102, 3, "20:15"),
+        new(3, "Tavolo 3"),
+        new(4, "Tavolo 4", 104, 2, "20:32"),
+        new(5, "Tavolo 5", 105, 4, "20:40"),
+        new(6, "Tavolo 6"),
+        new(7, "Tavolo 7", 107, 2, "20:48"),
+        new(8, "Tavolo 8"),
+        new(9, "Tavolo 9"),
+        new(10, "Tavolo 10", 110, 3, "21:02"),
+        new(11, "Tavolo 11"),
+        new(12, "Tavolo 12")
+    ];
+
+    protected override void OnParametersSet()
+    {
+        _table = _tables.FirstOrDefault(t =>
+            t.TableId == TableId && !t.IsOccupied);
+    }
+}

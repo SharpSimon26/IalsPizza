@@ -1,11 +1,16 @@
 ﻿@page "/menu"
 
+@using IalsPizza.Application.DTOs.Dish
 @using IalsPizza.Application.Interfaces.Queries
+@using IalsPizza.Application.Interfaces.Repositories
 @using IalsPizza.Web.Components.Pages.Menu.Components
+@using IalsPizza.Web.Mappings
 @using IalsPizza.Web.ViewModels
 
 @inject IJSRuntime JS
 @inject ICategoryQueries categoryQueries
+@inject IDishQueries dishQueries
+@inject IDishApplicationService dishApplicationService
 @inject IIngredientQueries ingredientQueries
 
 <PageTitle>IAL's Pizza | Menu</PageTitle>
@@ -190,16 +195,16 @@
 
     <DishDrawer IsOpen="@_isDishDrawerOpen"
                 IsEditing="_editingDishId.HasValue"
-                Model="@_newDish"
+                Model="@_dishFormViewModel"
                 Categories="@_categories"
                 AvailableIngredients="@_availableIngredients"
                 ErrorMessage="@_dishformError"
-                OnSave="SaveDish"
+                OnSave="SaveDishAsync"
                 OnClose="CloseDishDrawer" />
 
     <IngredientDrawer IsOpen="@_isIngredientDrawerOpen"
-                      IsEditing="@(_newIngredient.IngredientId.HasValue)"
-                      Model="_newIngredient"
+                      IsEditing="@(_ingredientFormViewModel.IngredientId.HasValue)"
+                      Model="_ingredientFormViewModel"
                       ErrorMessage="@_ingredientFormError"
                       OnSave="SaveIngredient"
                       OnClose="CloseIngredientDrawer" />
@@ -210,15 +215,20 @@
 
     private List<IngredientViewModel> _availableIngredients = [];
     private List<CategoryViewModel> _categories = [];
+    private List<DishViewModel> _dishes = [];
 
     protected override async Task OnInitializedAsync()
     {
         _availableIngredients = (await ingredientQueries.GetIngredientsAsync())
-            .Select(dto => new IngredientViewModel(dto.IngredientID, dto.IngredientName))
+            .Select(dto => dto.ToViewModel())
             .ToList();
 
         _categories = (await categoryQueries.GetCategoriesAsync())
-            .Select(dto => new CategoryViewModel(dto.CategoryID, dto.CategoryName, dto.CategoryIcon ?? "bi-egg-fried"))
+            .Select(dto => dto.ToViewModel())
+            .ToList();
+
+        _dishes = (await dishQueries.GetDishesAsync())
+            .Select(dto => dto.ToViewModel())
             .ToList();
     }
 
@@ -244,6 +254,7 @@
 
     private DishFilter _currentFilter = DishFilter.All;
 
+/*
     private readonly List<DishViewModel> _dishes =
     [
         new DishViewModel (
@@ -275,7 +286,7 @@
             Ingredients: [1, 2, 6], 
             CategoryId: 1
         ),
-/*
+
         new DishViewModel(DishId: 4, DishName: "Quattro Formaggi", Description: "Una combinazione cremosa di formaggi selezionati.",
             UnitPrice: 9.50m, IsAvailable: true, ["Mozzarella", "Gorgonzola", "Fontina", "Grana"], CategoryId: 1, Icon: "bi-egg-fried"),
 
@@ -290,8 +301,8 @@
 
         new(8, "Tiramisù", "Dolce al cucchiaio con caffè e mascarpone.",
             5.00m, false, ["Mascarpone", "Caffè", "Savoiardi", "Cacao"], 4, "bi-cake2")
-*/
     ];
+*/
 
     private int AvailableDishesCount =>
         _dishes.Count(d => d.IsAvailable);
@@ -324,26 +335,22 @@
     }
 
     @* Drawer *@
-    private bool _isDishDrawerOpen;
-    private int? _editingDishId;
-    private string? _dishformError;
-
     private bool _isIngredientDrawerOpen;
     private string? _ingredientFormError;
     private string? _ingredientDeleteError;
 
-    private IngredientFormViewModel _newIngredient = new();
+    private IngredientFormViewModel _ingredientFormViewModel = new();
 
     private void OpenIngredientDrawer()
     {
-        _newIngredient = new IngredientFormViewModel();
+        _ingredientFormViewModel = new IngredientFormViewModel();
         _ingredientFormError = null;
         _isIngredientDrawerOpen = true;
     }
 
     private void OpenEditIngredientDrawer(IngredientViewModel ingredient)
     {
-        _newIngredient = new IngredientFormViewModel
+        _ingredientFormViewModel = new IngredientFormViewModel
         {
             IngredientId = ingredient.IngredientId,
             IngredientName = ingredient.IngredientName
@@ -360,7 +367,7 @@
 
     private void SaveIngredient()
     {
-        var ingredientName = _newIngredient.IngredientName.Trim();
+        var ingredientName = _ingredientFormViewModel.IngredientName.Trim();
 
         if (string.IsNullOrWhiteSpace(ingredientName))
         {
@@ -369,7 +376,7 @@
         }
 
         var alreadyExists = _availableIngredients.Any(i =>
-            i.IngredientId != _newIngredient.IngredientId &&
+            i.IngredientId != _ingredientFormViewModel.IngredientId &&
             string.Equals(
                 i.IngredientName,
                 ingredientName,
@@ -381,11 +388,11 @@
             return;
         }
 
-        if (_newIngredient.IngredientId.HasValue)
+        if (_ingredientFormViewModel.IngredientId.HasValue)
         {
             // Modifica di un ingrediente esistente
             var index = _availableIngredients.FindIndex(
-                i => i.IngredientId == _newIngredient.IngredientId.Value);
+                i => i.IngredientId == _ingredientFormViewModel.IngredientId.Value);
 
             if (index < 0)
             {
@@ -394,7 +401,7 @@
             }
 
             _availableIngredients[index] = new IngredientViewModel(
-                _newIngredient.IngredientId.Value,
+                _ingredientFormViewModel.IngredientId.Value,
                 ingredientName);
         }
         else
@@ -443,12 +450,15 @@
         _ingredientDeleteError = null;
     }
 
-    private DishFormViewModel _newDish = new();
+    private DishFormViewModel _dishFormViewModel = new();
+    private bool _isDishDrawerOpen;
+    private int? _editingDishId;
+    private string? _dishformError;
 
     private void OpenDishDrawer()
     {
         _editingDishId = null;
-        _newDish = new DishFormViewModel();
+        _dishFormViewModel = new DishFormViewModel();
         _dishformError = null;
         _isDishDrawerOpen = true;
     }
@@ -457,7 +467,7 @@
     {
         _editingDishId = dish.DishId;
 
-        _newDish = new DishFormViewModel
+        _dishFormViewModel = new DishFormViewModel
         {
             DishId = dish.DishId,
             DishName = dish.DishName,
@@ -477,74 +487,84 @@
         _isDishDrawerOpen = false;
     }
 
-    private void SaveDish()
+    private async Task SaveDishAsync()
     {
-        if (string.IsNullOrWhiteSpace(_newDish.DishName))
+        if (string.IsNullOrWhiteSpace(_dishFormViewModel.DishName))
         {
             _dishformError = "Inserisci il nome del piatto.";
             return;
         }
 
-        if (_newDish.CategoryId == 0)
+        if (_dishFormViewModel.CategoryId <= 0)
         {
             _dishformError = "Seleziona una categoria.";
             return;
         }
 
-        if (_newDish.UnitPrice < 0)
+        if (!_dishFormViewModel.UnitPrice.HasValue)
+        {
+            _dishformError = "Inserisci il prezzo del piatto.";
+            return;
+        }
+
+        if (_dishFormViewModel.UnitPrice < 0)
         {
             _dishformError = "Il prezzo non può essere negativo.";
             return;
         }
 
-        var icon = _categories
-            .First(c => c.CategoryId == _newDish.CategoryId)
-            .IconName;
-
-        if (_editingDishId.HasValue)
+        try
         {
-            // Modifica di un piatto esistente
-            var index = _dishes.FindIndex(
-                d => d.DishId == _editingDishId.Value);
-
-            if (index < 0)
+            if (_editingDishId.HasValue)
             {
-                _dishformError = "Il piatto da modificare non è stato trovato.";
-                return;
+                // Modifica di un piatto esistente
+                var index = _dishes.FindIndex(
+                    d => d.DishId == _editingDishId.Value);
+
+                if (index < 0)
+                {
+                    _dishformError = "Il piatto da modificare non è stato trovato.";
+                    return;
+                }
+
+                var request =_dishFormViewModel.ToUpdateRequest();
+                var updateDish = await dishApplicationService.UpdateAsync(request);
+                var viewModel = updateDish.ToViewModel();
+                _dishes[index] = viewModel;
+
+                /*
+                var existingDish = _dishes[index];
+
+                _dishes[index] = new DishViewModel(
+                    existingDish.DishId,
+                    _dishFormViewModel.DishName.Trim(),
+                    _dishFormViewModel.Description?.Trim(),
+                    _dishFormViewModel.UnitPrice,
+                    _dishFormViewModel.IsAvailable,
+                    _dishFormViewModel.Ingredients.ToList(),
+                    _dishFormViewModel.CategoryId
+                );
+                */           
+            }
+            else
+            {
+                // Inserimento di un nuovo piatto
+                var request = _dishFormViewModel.ToCreateRequest();
+                var createDish = await dishApplicationService.CreateAsync(request);
+                var viewModel = createDish.ToViewModel();
+                _dishes.Add(viewModel);
+                
+
+                // Mostra il nuovo prodotto anche se era attivo un filtro
+                _currentFilter = DishFilter.All;
             }
 
-            var existingDish = _dishes[index];
-
-            _dishes[index] = new DishViewModel(
-                existingDish.DishId,
-                _newDish.DishName.Trim(),
-                _newDish.Description.Trim(),
-                _newDish.UnitPrice,
-                _newDish.IsAvailable,
-                _newDish.Ingredients.ToList(),
-                _newDish.CategoryId
-            );
+            CloseDishDrawer();
+            _editingDishId = null;
         }
-        else
+        catch (Exception ex)
         {
-            // Inserimento di un nuovo piatto
-            var newDish = new DishViewModel(
-                _dishes.Count == 0 ? 1 : _dishes.Max(d => d.DishId) + 1,
-                _newDish.DishName.Trim(),
-                _newDish.Description.Trim(),
-                _newDish.UnitPrice,
-                _newDish.IsAvailable,
-                _newDish.Ingredients.ToList(),
-                _newDish.CategoryId
-            );
-
-            _dishes.Add(newDish);
-
-            // Mostra il nuovo prodotto anche se era attivo un filtro
-            _currentFilter = DishFilter.All;
+            _dishformError = ex.Message;
         }
-
-        _editingDishId = null;
-        CloseDishDrawer();
     }
 }

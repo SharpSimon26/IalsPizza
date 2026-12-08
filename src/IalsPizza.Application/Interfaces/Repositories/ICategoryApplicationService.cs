@@ -1,6 +1,6 @@
 using IalsPizza.Application.DTOs.Category;
 
-namespace IalsPizza.Application.Interfaces;
+namespace IalsPizza.Application.Interfaces.Repositories;
 
 public interface ICategoryApplicationService
 {

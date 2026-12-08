@@ -6,7 +6,7 @@ public partial class DishIngredient
     {
         if (ingredientId <= 0)
         {
-            throw new ArgumentException("L' ID dell'ingrediente è obbligatorio.");
+            throw new ArgumentException("L'ID dell'ingrediente non è valido.");
         }
 
         if (displayOrder <= 0)
@@ -14,7 +14,7 @@ public partial class DishIngredient
             throw new ArgumentException("Display Order è obbligatorio.");
         }
 
-        IngredientID = ingredientId;
+        IngredientId = ingredientId;
         ChangeDisplayOrder(displayOrder);
     }
 
@@ -22,17 +22,23 @@ public partial class DishIngredient
 
     public static DishIngredient Rehydrate(int dishId, int ingredientId, int displayOrder)
     {
+        if (dishId <= 0)
+        {
+            throw new ArgumentException("L'ID del piatto non è valido.");
+        }
+
         return new DishIngredient
         {
-            DishID = dishId,
-            IngredientID = ingredientId,
+            DishId = dishId,
+            IngredientId = ingredientId,
             DisplayOrder = displayOrder
         };
     }
 
+    /*
     public void AssignId(int id)
     {
-        if (DishID <= 0)
+        if (DishId > 0)
         {
             throw new InvalidOperationException("L'ID è già stato assegnato.");
         }
@@ -42,11 +48,17 @@ public partial class DishIngredient
             throw new ArgumentException("ID non valido.");
         }
 
-        DishID = id;
+        DishId = id;
     }
+    */
 
     public void ChangeDisplayOrder(int displayOrder)
     {
+        if (displayOrder <= 0)
+        {
+            throw new ArgumentException("L'ordine di visualizzazione deve essere maggiore di zero.");
+        }
+
         DisplayOrder = displayOrder;
     }
 }

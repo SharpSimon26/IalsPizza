@@ -10,7 +10,7 @@
     <div class="ingredient-management-actions">
         <button type="button"
                 class="dish-edit-button"
-                title="Modifica ingrediente"
+                title="@($"Modifica {Model.IngredientName}")"
                 aria-label="@($"Modifica {Model.IngredientName}")"
                 @onclick="HandleEdit">
             <i class="bi bi-pencil"></i>
@@ -18,7 +18,7 @@
 
         <button type="button"
                 class="dish-edit-button ingredient-delete-button"
-                title="Elimina ingrediente"
+                title="@($"Elimina {Model.IngredientName}")"
                 aria-label="@($"Elimina {Model.IngredientName}")"
                 @onclick="HandleDelete">
             <i class="bi bi-trash"></i>

@@ -2,7 +2,7 @@
 
 public partial class Category
 {
-    public int CategoryID { get; private set; }
+    public int CategoryId { get; private set; }
     public string CategoryName { get; private set; } = string.Empty;
     public string? CategoryIcon { get; private set; }
 }

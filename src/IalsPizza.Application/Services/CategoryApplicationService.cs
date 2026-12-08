@@ -1,7 +1,8 @@
 using IalsPizza.Domain.Entities;
 using IalsPizza.Domain.Repositories;
 using IalsPizza.Application.DTOs.Category;
-using IalsPizza.Application.Interfaces;
+using IalsPizza.Application.Interfaces.Repositories;
+using IalsPizza.Application.Mappings;
 
 namespace IalsPizza.Application.Services;
 
@@ -23,7 +24,7 @@ public class CategoryApplicationService : ICategoryApplicationService
             return null;
         }
 
-        return MapToDto(category);
+        return category.ToDto();
     }
 
     public async Task<CategoryDto> CreateAsync(CreateCategoryRequest request, CancellationToken cancellationToken = default)
@@ -37,34 +38,29 @@ public class CategoryApplicationService : ICategoryApplicationService
 
         await _categoryRepository.AddAsync(category, cancellationToken);
 
-        return MapToDto(category);
+        return category.ToDto();
     }
 
     public async Task<CategoryDto> UpdateAsync(UpdateCategoryRequest request, CancellationToken cancellationToken = default)
     {
-        var category = await _categoryRepository.GetByIdAsync(request.CategoryID, cancellationToken)
-                       ?? throw new KeyNotFoundException("Categoria non trovata.");
+        var category = await _categoryRepository.GetByIdAsync(request.CategoryId, cancellationToken)
+                       ?? throw new InvalidOperationException("Categoria non trovata.");
 
         category.Rename(request.CategoryName);
         category.ChangeIcon(request.CategoryIcon);
 
-        if (await _categoryRepository.ExistsByNameAsync(category.CategoryName, excludeId: category.CategoryID, cancellationToken: cancellationToken))
+        if (await _categoryRepository.ExistsByNameAsync(category.CategoryName, excludeId: category.CategoryId, cancellationToken: cancellationToken))
         {
             throw new InvalidOperationException($"Esiste già un'altra categoria chiamata '{category.CategoryName}'.");
         }
 
         await _categoryRepository.UpdateAsync(category, cancellationToken);
 
-        return MapToDto(category);
+        return category.ToDto();
     }
 
     public async Task DeleteAsync(int categoryId, CancellationToken cancellationToken = default)
     {
         await _categoryRepository.DeleteAsync(categoryId, cancellationToken);
-    }
-
-    private static CategoryDto MapToDto(Category category)
-    {
-        return new CategoryDto(category.CategoryID, category.CategoryName, category.CategoryIcon);
     }
 }

@@ -2,7 +2,7 @@
 
 public partial class DishIngredient
 {
-    public int DishID { get; private set; }
-    public int IngredientID { get; private set; }
+    public int DishId { get; private set; }
+    public int IngredientId { get; private set; }
     public int DisplayOrder {  get; private set; }
 }

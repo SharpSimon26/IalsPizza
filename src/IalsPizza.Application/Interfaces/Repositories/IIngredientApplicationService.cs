@@ -1,6 +1,6 @@
 using IalsPizza.Application.DTOs.Ingredient;
 
-namespace IalsPizza.Application.Interfaces;
+namespace IalsPizza.Application.Interfaces.Repositories;
 
 public interface IIngredientApplicationService
 {

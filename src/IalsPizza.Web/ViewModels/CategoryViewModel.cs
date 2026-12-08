@@ -3,4 +3,4 @@
 public sealed record CategoryViewModel(
     int CategoryId,
     string CategoryName,
-    string IconName);
+    string? CategoryIcon);

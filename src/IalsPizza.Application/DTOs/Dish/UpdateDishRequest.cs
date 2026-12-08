@@ -1,9 +1,10 @@
 ﻿namespace IalsPizza.Application.DTOs.Dish;
 
-public class NewDishDto
+public class UpdateDishRequest
 {
-    public string DishName { get; set; } = string.Empty;
-    public string Description { get; set; } = string.Empty;
+    public int DishId { get; set; }
+    public required string DishName { get; set; }
+    public string? Description { get; set; }
     public int CategoryId { get; set; }
     public decimal UnitPrice { get; set; }
     public bool IsAvailable { get; set; } = true;

@@ -20,14 +20,14 @@ public partial class Ingredient
     {
         return new Ingredient
         {
-            IngredientID = ingredientId,
+            IngredientId = ingredientId,
             IngredientName = ingredientName
         };
     }
 
     public void AssignId(int id)
     {
-        if (IngredientID != 0)
+        if (IngredientId != 0)
         {
             throw new InvalidOperationException("L'ID è già stato assegnato.");
         }
@@ -37,7 +37,7 @@ public partial class Ingredient
             throw new ArgumentException("ID non valido.");
         }
 
-        IngredientID = id;
+        IngredientId = id;
     }
 
     public void Rename(string newName)

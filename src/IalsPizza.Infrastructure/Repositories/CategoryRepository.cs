@@ -2,6 +2,7 @@ using Dapper;
 using IalsPizza.Domain.Entities;
 using IalsPizza.Domain.Repositories;
 using IalsPizza.Infrastructure.Database;
+using IalsPizza.Infrastructure.Models;
 using System.Data;
 
 namespace IalsPizza.Infrastructure.Repositories;
@@ -86,7 +87,7 @@ public class CategoryRepository : AbstractRepository, ICategoryRepository
         await conn.ExecuteAsync(
             new CommandDefinition(
                 sql,
-                new { CategoryName = category.CategoryName, CategoryIcon = category.CategoryIcon, CategoryID = category.CategoryID },
+                new { CategoryName = category.CategoryName, CategoryIcon = category.CategoryIcon, CategoryID = category.CategoryId },
                 cancellationToken: cancellationToken
         ));
     }
@@ -102,7 +103,5 @@ public class CategoryRepository : AbstractRepository, ICategoryRepository
                 new { categoryId = categoryId },
                 cancellationToken: cancellationToken
             ));
-    }
-
-    private sealed record CategoryRow(int DishCategoryID, string DishCategoryName, string? DishCategoryIcon);
+    }    
 }
