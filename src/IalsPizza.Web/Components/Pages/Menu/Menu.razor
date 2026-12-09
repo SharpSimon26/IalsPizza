@@ -7,6 +7,7 @@
 @using IalsPizza.Web.ViewModels
 
 @inject IJSRuntime JS
+@inject ILogger<Menu> Logger
 @inject ICategoryQueries categoryQueries
 @inject IDishQueries dishQueries
 @inject IDishApplicationService dishApplicationService
@@ -194,7 +195,7 @@
     }
 
     <DishDrawer IsOpen="@_isDishDrawerOpen"
-                IsEditing="_editingDishId.HasValue"
+                IsEditing="_dishFormViewModel.DishId.HasValue"
                 Model="@_dishFormViewModel"
                 Categories="@_categories"
                 AvailableIngredients="@_availableIngredients"
@@ -369,9 +370,18 @@
 
             CloseIngredientDrawer();
         }
-        catch (Exception ex)
+        catch (InvalidOperationException ex)
         {
             _ingredientFormError = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            _ingredientFormError = "Si è verificato un errore durante il salvataggio dell'ingrediente.";
+
+            Logger.LogError(
+                ex,
+                "Errore durante il salvataggio dell'ingrediente {ingredientName}",
+                ingredientName);
         }
     }
 
@@ -398,12 +408,32 @@
             $"Vuoi davvero eliminare l'ingrediente '{ingredient.IngredientName}'?");
 
         if (!confirmed)
+        {
             return;
+        }
 
-        _availableIngredients.RemoveAll(
-            i => i.IngredientId == ingredient.IngredientId);
+        try
+        {
+            await ingredientApplicationService.DeleteAsync(ingredient.IngredientId);
 
-        _ingredientDeleteError = null;
+            _availableIngredients.RemoveAll(
+                i => i.IngredientId == ingredient.IngredientId);
+
+            _ingredientDeleteError = null;
+        }
+        catch (InvalidOperationException ex)
+        {
+            _ingredientDeleteError = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            _ingredientDeleteError = "Si è verificato un errore durante l'eliminazione dell'ingrediente.";
+
+            Logger.LogError(
+                ex,
+                "Errore durante l'eliminazione dell'ingrediente {IngredientId}",
+                ingredient.IngredientId);
+        }
     }
 
     /***********************************************************/
@@ -411,12 +441,10 @@
     /***********************************************************/
     private DishFormViewModel _dishFormViewModel = new();
     private bool _isDishDrawerOpen;
-    private int? _editingDishId;
     private string? _dishformError;
 
     private void OpenDishDrawer()
     {
-        _editingDishId = null;
         _dishFormViewModel = new DishFormViewModel();
         _dishformError = null;
         _isDishDrawerOpen = true;
@@ -424,8 +452,6 @@
 
     private void OpenEditDishDrawer(DishViewModel dish)
     {
-        _editingDishId = dish.DishId;
-
         _dishFormViewModel = new DishFormViewModel
         {
             DishId = dish.DishId,
@@ -474,11 +500,11 @@
 
         try
         {
-            if (_editingDishId.HasValue)
+            if (_dishFormViewModel.DishId.HasValue)
             {
                 // Modifica di un piatto esistente
                 var index = _dishes.FindIndex(
-                    d => d.DishId == _editingDishId.Value);
+                    d => d.DishId == _dishFormViewModel.DishId.Value);
 
                 if (index < 0)
                 {
@@ -504,11 +530,19 @@
             }
 
             CloseDishDrawer();
-            _editingDishId = null;
+        }
+        catch (InvalidOperationException ex)
+        {
+            _dishformError = ex.Message;
         }
         catch (Exception ex)
         {
-            _dishformError = ex.Message;
+            _dishformError = "Si è verificato un errore durante il salvataggio.";
+
+            Logger.LogError(
+                ex,
+                "Errore durante il salvataggio del piatto {DishName}",
+                _dishFormViewModel.DishName);
         }
     }
 }

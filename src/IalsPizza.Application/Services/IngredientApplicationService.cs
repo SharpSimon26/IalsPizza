@@ -9,10 +9,12 @@ namespace IalsPizza.Application.Services;
 public class IngredientApplicationService : IIngredientApplicationService
 {
     private readonly IIngredientRepository _ingredientRepository;
+    private readonly IDishRepository _dishRepository;
 
-    public IngredientApplicationService(IIngredientRepository ingredientRepository)
+    public IngredientApplicationService(IIngredientRepository ingredientRepository, IDishRepository dishRepository)
     {
         _ingredientRepository = ingredientRepository;
+        _dishRepository = dishRepository;
     }
 
     public async Task<IngredientDto?> GetByIdAsync(int ingredientId, CancellationToken cancellationToken = default)
@@ -44,7 +46,7 @@ public class IngredientApplicationService : IIngredientApplicationService
     public async Task<IngredientDto> UpdateAsync(UpdateIngredientRequest request, CancellationToken cancellationToken = default)
     {
         var ingredient = await _ingredientRepository.GetByIdAsync(request.IngredientId, cancellationToken)
-                       ?? throw new KeyNotFoundException("Ingrediente non trovato.");
+                       ?? throw new InvalidOperationException("Ingrediente non trovato.");
 
         ingredient.Rename(request.IngredientName);
 
@@ -60,6 +62,15 @@ public class IngredientApplicationService : IIngredientApplicationService
 
     public async Task DeleteAsync(int ingredientId, CancellationToken cancellationToken = default)
     {
+        var ingredient = await _ingredientRepository.GetByIdAsync(ingredientId, cancellationToken)
+            ?? throw new InvalidOperationException("Ingrediente non trovato.");
+
+        if (await _dishRepository.IsIngredientUsedAsync(ingredientId, cancellationToken))
+        {
+            throw new InvalidOperationException(
+                $"Impossibile eliminare l'ingrediente '{ingredient.IngredientName}': è utilizzato da uno o più piatti.");
+        }
+
         await _ingredientRepository.DeleteAsync(ingredientId, cancellationToken);
     }
 }

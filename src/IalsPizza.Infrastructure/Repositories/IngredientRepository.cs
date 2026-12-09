@@ -122,7 +122,7 @@ public class IngredientRepository : AbstractRepository, IIngredientRepository
             set 
                 IngredientName = @IngredientName
             where 
-                IngredientID = @IngredientID
+                IngredientID = @IngredientId
             """;
 
         await conn.ExecuteAsync(

@@ -9,10 +9,12 @@ namespace IalsPizza.Application.Services;
 public class CategoryApplicationService : ICategoryApplicationService
 {
     private readonly ICategoryRepository _categoryRepository;
+    private readonly IDishRepository _dishRepository;
 
-    public CategoryApplicationService(ICategoryRepository categoryRepository)
+    public CategoryApplicationService(ICategoryRepository categoryRepository, IDishRepository dishRepository)
     {
         _categoryRepository = categoryRepository;
+        _dishRepository = dishRepository;
     }
 
     public async Task<CategoryDto?> GetByIdAsync(int categoryId, CancellationToken cancellationToken = default)
@@ -61,6 +63,15 @@ public class CategoryApplicationService : ICategoryApplicationService
 
     public async Task DeleteAsync(int categoryId, CancellationToken cancellationToken = default)
     {
+        var category = await _categoryRepository.GetByIdAsync(categoryId, cancellationToken) 
+            ?? throw new InvalidOperationException("Categoria non trovata");
+
+        if (await _dishRepository.IsCategoryUsedAsync(categoryId, cancellationToken))
+        {
+            throw new InvalidOperationException(
+                $"Impossibile cancellare la categoria '{category.CategoryName}'");
+        }
+
         await _categoryRepository.DeleteAsync(categoryId, cancellationToken);
     }
 }

@@ -92,6 +92,52 @@ public class DishRepository : AbstractRepository, IDishRepository
         return exists.HasValue;
     }
 
+    public async Task<bool> IsCategoryUsedAsync(int categoryId, CancellationToken cancellationToken = default)
+    {
+        using IDbConnection conn = await connectionFactory.CreateConnectionAsync(cancellationToken);
+
+        const string sql = """
+            select case
+                when exists (
+                    select *
+                    from Dishes
+                    where DishCategoryID = CategoryId
+                )
+                then 1
+                else 0
+            end;
+            """;
+
+        return await conn.ExecuteScalarAsync<bool>(
+            new CommandDefinition(
+                sql,
+                new { CategoryId = categoryId },
+                cancellationToken: cancellationToken));
+    }
+
+    public async Task<bool> IsIngredientUsedAsync(int ingredientId, CancellationToken cancellationToken = default)
+    {
+        using IDbConnection conn = await connectionFactory.CreateConnectionAsync(cancellationToken);
+
+        const string sql = """
+            select case
+                when exists (
+                    select 1
+                    from DishIngredients
+                    where IngredientID = @IngredientId
+                )
+                then 1
+                else 0
+            end;
+            """;
+
+        return await conn.ExecuteScalarAsync<bool>(
+            new CommandDefinition(
+                sql,
+                new { IngredientId = ingredientId },
+                cancellationToken: cancellationToken));
+    }
+
     public async Task<int> AddAsync(Dish dish, CancellationToken cancellationToken = default)
     {
         using IDbConnection conn = await connectionFactory.CreateConnectionAsync(cancellationToken);
