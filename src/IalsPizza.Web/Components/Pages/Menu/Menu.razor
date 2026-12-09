@@ -1,6 +1,5 @@
 ﻿@page "/menu"
 
-@using IalsPizza.Application.DTOs.Dish
 @using IalsPizza.Application.Interfaces.Queries
 @using IalsPizza.Application.Interfaces.Repositories
 @using IalsPizza.Web.Components.Pages.Menu.Components
@@ -12,6 +11,7 @@
 @inject IDishQueries dishQueries
 @inject IDishApplicationService dishApplicationService
 @inject IIngredientQueries ingredientQueries
+@inject IIngredientApplicationService ingredientApplicationService
 
 <PageTitle>IAL's Pizza | Menu</PageTitle>
 
@@ -206,7 +206,7 @@
                       IsEditing="@(_ingredientFormViewModel.IngredientId.HasValue)"
                       Model="_ingredientFormViewModel"
                       ErrorMessage="@_ingredientFormError"
-                      OnSave="SaveIngredient"
+                      OnSave="SaveIngredientAsync"
                       OnClose="CloseIngredientDrawer" />
 
 </div>
@@ -254,56 +254,6 @@
 
     private DishFilter _currentFilter = DishFilter.All;
 
-/*
-    private readonly List<DishViewModel> _dishes =
-    [
-        new DishViewModel (
-            DishId: 1, 
-            DishName: "Margherita", 
-            Description: "La pizza classica con pomodoro, mozzarella e basilico.",
-            UnitPrice: 7.50m, 
-            IsAvailable: true, 
-            Ingredients: [1, 2, 3],
-            CategoryId: 1
-        ),
-
-        new DishViewModel (
-            DishId: 2, 
-            DishName: "Marinara", 
-            Description: "Una pizza semplice e ricca di sapore.",
-            UnitPrice: 6.50m, 
-            IsAvailable: true, 
-            Ingredients: [1, 4, 5],
-            CategoryId: 1
-        ),
-
-        new DishViewModel(
-            DishId: 3, 
-            DishName: "Diavola", 
-            Description: "Pizza dal gusto deciso con salame piccante.",
-            UnitPrice: 9.00m, 
-            IsAvailable: true,
-            Ingredients: [1, 2, 6], 
-            CategoryId: 1
-        ),
-
-        new DishViewModel(DishId: 4, DishName: "Quattro Formaggi", Description: "Una combinazione cremosa di formaggi selezionati.",
-            UnitPrice: 9.50m, IsAvailable: true, ["Mozzarella", "Gorgonzola", "Fontina", "Grana"], CategoryId: 1, Icon: "bi-egg-fried"),
-
-        new DishViewModel(DishId: 5, DishName: "Capricciosa", Description: "Una pizza ricca con ingredienti della tradizione.",
-            UnitPrice: 10.00m, IsAvailable: false, ["Pomodoro", "Mozzarella", "Prosciutto", "Funghi", "Carciofi"], CategoryId: 1, Icon: "bi-egg-fried"),
-
-        new(6, "Patatine fritte", "Croccanti patatine fritte, ideali da condividere.",
-            4.00m, true, ["Patate", "Sale"], 5, "bi-basket2"),
-
-        new(7, "Coca Cola", "Bibita analcolica servita fredda.",
-            3.00m, true, ["Acqua", "Zucchero", "Aromi"], 3, "bi-cup-straw"),
-
-        new(8, "Tiramisù", "Dolce al cucchiaio con caffè e mascarpone.",
-            5.00m, false, ["Mascarpone", "Caffè", "Savoiardi", "Cacao"], 4, "bi-cake2")
-    ];
-*/
-
     private int AvailableDishesCount =>
         _dishes.Count(d => d.IsAvailable);
 
@@ -334,12 +284,13 @@
             : "filter-button";
     }
 
-    @* Drawer *@
+    /***********************************************************/
+    /* INGREDIENTS                                             */
+    /***********************************************************/
+    private IngredientFormViewModel _ingredientFormViewModel = new();    
     private bool _isIngredientDrawerOpen;
     private string? _ingredientFormError;
     private string? _ingredientDeleteError;
-
-    private IngredientFormViewModel _ingredientFormViewModel = new();
 
     private void OpenIngredientDrawer()
     {
@@ -365,7 +316,7 @@
         _isIngredientDrawerOpen = false;
     }
 
-    private void SaveIngredient()
+    private async Task SaveIngredientAsync()
     {
         var ingredientName = _ingredientFormViewModel.IngredientName.Trim();
 
@@ -388,35 +339,40 @@
             return;
         }
 
-        if (_ingredientFormViewModel.IngredientId.HasValue)
+        try
         {
-            // Modifica di un ingrediente esistente
-            var index = _availableIngredients.FindIndex(
-                i => i.IngredientId == _ingredientFormViewModel.IngredientId.Value);
-
-            if (index < 0)
+            if (_ingredientFormViewModel.IngredientId.HasValue)
             {
-                _ingredientFormError = "Ingrediente non trovato.";
-                return;
+                // Modifica di un ingrediente esistente
+                var index = _availableIngredients.FindIndex(
+                    i => i.IngredientId == _ingredientFormViewModel.IngredientId.Value);
+
+                if (index < 0)
+                {
+                    _ingredientFormError = "Ingrediente non trovato.";
+                    return;
+                }
+
+                var request = _ingredientFormViewModel.ToUpdateRequest();
+                var updateIngredient = await ingredientApplicationService.UpdateAsync(request);
+                var viewModel = updateIngredient.ToViewModel();
+                _availableIngredients[index] = viewModel;
+            }
+            else
+            {
+                // Inserimento di un nuovo ingrediente
+                var request = _ingredientFormViewModel.ToCreateRequest();
+                var createIngredient = await ingredientApplicationService.CreateAsync(request);
+                var viewModel = createIngredient.ToViewModel();
+                _availableIngredients.Add(viewModel);
             }
 
-            _availableIngredients[index] = new IngredientViewModel(
-                _ingredientFormViewModel.IngredientId.Value,
-                ingredientName);
+            CloseIngredientDrawer();
         }
-        else
+        catch (Exception ex)
         {
-            // Inserimento di un nuovo ingrediente
-            var newIngredient = new IngredientViewModel(
-                _availableIngredients.Count == 0
-                    ? 1
-                    : _availableIngredients.Max(i => i.IngredientId) + 1,
-                ingredientName);
-
-            _availableIngredients.Add(newIngredient);
+            _ingredientFormError = ex.Message;
         }
-
-        CloseIngredientDrawer();
     }
 
     private async Task DeleteIngredientAsync(IngredientViewModel ingredient)
@@ -450,6 +406,9 @@
         _ingredientDeleteError = null;
     }
 
+    /***********************************************************/
+    /* DISHES                                                  */
+    /***********************************************************/
     private DishFormViewModel _dishFormViewModel = new();
     private bool _isDishDrawerOpen;
     private int? _editingDishId;
@@ -530,21 +489,7 @@
                 var request =_dishFormViewModel.ToUpdateRequest();
                 var updateDish = await dishApplicationService.UpdateAsync(request);
                 var viewModel = updateDish.ToViewModel();
-                _dishes[index] = viewModel;
-
-                /*
-                var existingDish = _dishes[index];
-
-                _dishes[index] = new DishViewModel(
-                    existingDish.DishId,
-                    _dishFormViewModel.DishName.Trim(),
-                    _dishFormViewModel.Description?.Trim(),
-                    _dishFormViewModel.UnitPrice,
-                    _dishFormViewModel.IsAvailable,
-                    _dishFormViewModel.Ingredients.ToList(),
-                    _dishFormViewModel.CategoryId
-                );
-                */           
+                _dishes[index] = viewModel;          
             }
             else
             {
@@ -553,7 +498,6 @@
                 var createDish = await dishApplicationService.CreateAsync(request);
                 var viewModel = createDish.ToViewModel();
                 _dishes.Add(viewModel);
-                
 
                 // Mostra il nuovo prodotto anche se era attivo un filtro
                 _currentFilter = DishFilter.All;

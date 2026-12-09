@@ -5,6 +5,19 @@ namespace IalsPizza.Web.Mappings;
 
 public static class IngredientMappingExtensions
 {
+    public static CreateIngredientRequest ToCreateRequest(this IngredientFormViewModel viewModel)
+    {
+        return new CreateIngredientRequest(
+            IngredientName: viewModel.IngredientName);
+    }
+
+    public static UpdateIngredientRequest ToUpdateRequest(this IngredientFormViewModel viewModel)
+    {
+        return new UpdateIngredientRequest(
+            IngredientId: viewModel.IngredientId.GetValueOrDefault(), 
+            IngredientName: viewModel.IngredientName);
+    }
+
     public static IngredientViewModel ToViewModel(this IngredientDto dto)
     {
         return new IngredientViewModel(

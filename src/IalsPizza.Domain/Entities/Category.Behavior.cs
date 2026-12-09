@@ -27,21 +27,6 @@ public partial class Category
         };
     }
 
-    public void AssignId(int id)
-    {
-        if (CategoryId != 0)
-        {
-            throw new InvalidOperationException("L'ID è già stato assegnato.");
-        }
-            
-        if (id <= 0)
-        {
-            throw new ArgumentException("ID non valido.");
-        }
-
-        CategoryId = id;
-    }
-
     public void Rename(string newName)
     {
         if (string.IsNullOrWhiteSpace(newName))

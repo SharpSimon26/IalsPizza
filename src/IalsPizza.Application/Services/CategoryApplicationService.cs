@@ -36,9 +36,9 @@ public class CategoryApplicationService : ICategoryApplicationService
             throw new InvalidOperationException($"La categoria '{category.CategoryName}' esiste già.");
         }
 
-        await _categoryRepository.AddAsync(category, cancellationToken);
+        int newId = await _categoryRepository.AddAsync(category, cancellationToken);
 
-        return category.ToDto();
+        return category.ToDto(newId);
     }
 
     public async Task<CategoryDto> UpdateAsync(UpdateCategoryRequest request, CancellationToken cancellationToken = default)

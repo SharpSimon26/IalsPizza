@@ -12,4 +12,12 @@ public static class CategoryMappingExtensions
             CategoryName: category.CategoryName, 
             CategoryIcon: category.CategoryIcon);
     }
+
+    public static CategoryDto ToDto(this Category category, int newId)
+    {
+        return new CategoryDto(
+            CategoryId: newId, 
+            CategoryName: category.CategoryName, 
+            CategoryIcon: category.CategoryIcon);
+    }
 }

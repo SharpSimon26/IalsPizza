@@ -57,7 +57,7 @@ public class CategoryRepository : AbstractRepository, ICategoryRepository
         return exists.HasValue;
     }
 
-    public async Task AddAsync(Category category, CancellationToken cancellationToken = default)
+    public async Task<int> AddAsync(Category category, CancellationToken cancellationToken = default)
     {
         using IDbConnection conn = await CreateConnectionAsync(cancellationToken);
         const string sql = """
@@ -72,7 +72,7 @@ public class CategoryRepository : AbstractRepository, ICategoryRepository
                 new { categoryName = category.CategoryName, categoryIcon = category.CategoryIcon },
                 cancellationToken: cancellationToken));
 
-        category.AssignId(newId);
+        return newId;
     }
 
     public async Task UpdateAsync(Category category, CancellationToken cancellationToken = default)

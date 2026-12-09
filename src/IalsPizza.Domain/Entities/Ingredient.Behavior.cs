@@ -25,21 +25,6 @@ public partial class Ingredient
         };
     }
 
-    public void AssignId(int id)
-    {
-        if (IngredientId != 0)
-        {
-            throw new InvalidOperationException("L'ID è già stato assegnato.");
-        }
-            
-        if (id <= 0)
-        {
-            throw new ArgumentException("ID non valido.");
-        }
-
-        IngredientId = id;
-    }
-
     public void Rename(string newName)
     {
         if (string.IsNullOrWhiteSpace(newName))

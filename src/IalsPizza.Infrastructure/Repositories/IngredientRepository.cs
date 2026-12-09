@@ -18,9 +18,13 @@ public class IngredientRepository : AbstractRepository, IIngredientRepository
         using IDbConnection conn = await CreateConnectionAsync(cancellationToken);
 
         const string sql = """
-            select IngredientID, IngredientName
-            from Ingredients
-            where IngredientID = @IngredientID;
+            select 
+                IngredientID, 
+                IngredientName
+            from 
+                Ingredients
+            where 
+                IngredientID = @IngredientID;
             """;
 
         var row = await conn.QuerySingleOrDefaultAsync<IngredientRow>(
@@ -43,8 +47,10 @@ public class IngredientRepository : AbstractRepository, IIngredientRepository
 
         const string sql = """
             select 1
-            from Ingredients
-            where IngredientName = @ingredientName
+            from 
+                Ingredients
+            where 
+                IngredientName = @ingredientName
                 and (@excludeId is null or IngredientID <> @excludeId);
             """;
 
@@ -69,9 +75,12 @@ public class IngredientRepository : AbstractRepository, IIngredientRepository
         using IDbConnection conn = await CreateConnectionAsync(cancellationToken);
 
         const string sql = """
-            select count(*)
-            from Ingredients
-            where IngredientID in @IngredientIds;
+            select 
+                count(*)
+            from 
+                Ingredients
+            where 
+                IngredientID in @IngredientIds;
             """;
 
         var count = await conn.ExecuteScalarAsync<int>(
@@ -83,13 +92,16 @@ public class IngredientRepository : AbstractRepository, IIngredientRepository
         return count == ids.Length;
     }
 
-    public async Task AddAsync(Ingredient ingredient, CancellationToken cancellationToken = default)
+    public async Task<int> AddAsync(Ingredient ingredient, CancellationToken cancellationToken = default)
     {
         using IDbConnection conn = await CreateConnectionAsync(cancellationToken);
         const string sql = """
-            insert into Ingredients (IngredientName)
-            output inserted.IngredientID
-            values (@IngredientName)
+            insert into 
+                Ingredients (IngredientName)
+            output 
+                inserted.IngredientID
+            values 
+                (@IngredientName)
             """;
 
         var newId = await conn.ExecuteScalarAsync<int>(
@@ -98,16 +110,19 @@ public class IngredientRepository : AbstractRepository, IIngredientRepository
                 new { ingredient.IngredientName },
                 cancellationToken: cancellationToken));
         
-        ingredient.AssignId(newId);
+        return newId;
     }
 
     public async Task UpdateAsync(Ingredient ingredient, CancellationToken cancellationToken = default)
     {
         using IDbConnection conn = await CreateConnectionAsync(cancellationToken);
         const string sql = """
-            update Ingredients
-            set IngredientName = @IngredientName
-            where IngredientID = @IngredientID
+            update 
+                Ingredients
+            set 
+                IngredientName = @IngredientName
+            where 
+                IngredientID = @IngredientID
             """;
 
         await conn.ExecuteAsync(

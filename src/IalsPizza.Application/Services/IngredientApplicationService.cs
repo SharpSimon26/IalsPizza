@@ -2,6 +2,7 @@ using IalsPizza.Domain.Entities;
 using IalsPizza.Domain.Repositories;
 using IalsPizza.Application.DTOs.Ingredient;
 using IalsPizza.Application.Interfaces.Repositories;
+using IalsPizza.Application.Mappings;
 
 namespace IalsPizza.Application.Services;
 
@@ -23,7 +24,7 @@ public class IngredientApplicationService : IIngredientApplicationService
             return null;
         }
 
-        return MapToDto(ingredient);
+        return ingredient.ToDto();
     }
 
     public async Task<IngredientDto> CreateAsync(CreateIngredientRequest request, CancellationToken cancellationToken = default)
@@ -35,14 +36,14 @@ public class IngredientApplicationService : IIngredientApplicationService
             throw new InvalidOperationException($"L'ingrediente' '{ingredient.IngredientName}' esiste già.");
         }
 
-        await _ingredientRepository.AddAsync(ingredient, cancellationToken);
+        var newId = await _ingredientRepository.AddAsync(ingredient, cancellationToken);
 
-        return MapToDto(ingredient);
+        return ingredient.ToDto(newId);
     }
 
     public async Task<IngredientDto> UpdateAsync(UpdateIngredientRequest request, CancellationToken cancellationToken = default)
     {
-        var ingredient = await _ingredientRepository.GetByIdAsync(request.IngredientID, cancellationToken)
+        var ingredient = await _ingredientRepository.GetByIdAsync(request.IngredientId, cancellationToken)
                        ?? throw new KeyNotFoundException("Ingrediente non trovato.");
 
         ingredient.Rename(request.IngredientName);
@@ -54,16 +55,11 @@ public class IngredientApplicationService : IIngredientApplicationService
 
         await _ingredientRepository.UpdateAsync(ingredient, cancellationToken);
 
-        return MapToDto(ingredient);
+        return ingredient.ToDto();
     }
 
     public async Task DeleteAsync(int ingredientId, CancellationToken cancellationToken = default)
     {
         await _ingredientRepository.DeleteAsync(ingredientId, cancellationToken);
-    }
-
-    private static IngredientDto MapToDto(Ingredient ingredient)
-    {
-        return new IngredientDto(ingredient.IngredientId, ingredient.IngredientName);
     }
 }
