@@ -26,6 +26,10 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IIngredientQueries, IngredientQueries>();
         services.AddScoped<IIngredientRepository, IngredientRepository>();
 
+        // Tables
+        services.AddScoped<ITableQueries, TableQueries>();
+        services.AddScoped<ITableRepository, TableRepository>();
+
         return services;
     }
 }

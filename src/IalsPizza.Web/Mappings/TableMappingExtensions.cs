@@ -1,0 +1,14 @@
+﻿using IalsPizza.Application.DTOs.Table;
+using IalsPizza.Web.ViewModels;
+
+namespace IalsPizza.Web.Mappings;
+
+public static class TableMappingExtensions
+{
+    public static TableViewModel ToViewModel(this TableDto dto)
+    {
+        return new TableViewModel(
+            TableId: dto.TableId,
+            TableCode: dto.TableCode);
+    }
+}

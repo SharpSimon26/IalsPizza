@@ -35,22 +35,20 @@ public partial class DishIngredient
         };
     }
 
-    /*
-    public void AssignId(int id)
+    public void AssignId(int dishId)
     {
+        if (dishId <= 0)
+        {
+            throw new ArgumentException("L'identificativo del piatto non è valido.");
+        }
+
         if (DishId > 0)
         {
-            throw new InvalidOperationException("L'ID è già stato assegnato.");
+            throw new InvalidOperationException("L'identificativo del piatto è già stato assegnato.");
         }
 
-        if (id <= 0)
-        {
-            throw new ArgumentException("ID non valido.");
-        }
-
-        DishId = id;
+        DishId = dishId;
     }
-    */
 
     public void ChangeDisplayOrder(int displayOrder)
     {

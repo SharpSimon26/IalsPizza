@@ -1,7 +1,14 @@
 ﻿@page "/tables"
 
+@using IalsPizza.Application.Interfaces.Queries
+@using IalsPizza.Application.Interfaces.Repositories
 @using IalsPizza.Web.Components.Pages.Tables.Components
+@using IalsPizza.Web.Mappings
 @using IalsPizza.Web.ViewModels
+
+@inject ILogger<Tables> Logger
+@inject ITableQueries tableQueries
+@inject ITableApplicationService tableApplicationService
 
 <PageTitle>IAL's Pizza | Tavoli</PageTitle>
 
@@ -80,7 +87,8 @@
 
             @foreach (var table in FilteredTables)
             {
-                <TableCard Model="@table" />
+                <TableCard @key="@table.TableId"
+                           Model="@table" />
             }
 
         </div>
@@ -99,6 +107,32 @@
 </div>
 
 @code {
+    private List<TableViewModel> _tables = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _tables = (await tableQueries.GetTablesAsync())
+            .Select(dto => dto.ToViewModel())
+            .ToList();
+
+        /*
+        _tables = [
+            new(1, "Tavolo 1"),
+            new(2, "Tavolo 2", 102, 3, "20:15"),
+            new(3, "Tavolo 3"),
+            new(4, "Tavolo 4", 104, 2, "20:32"),
+            new(5, "Tavolo 5", 105, 4, "20:40"),
+            new(6, "Tavolo 6"),
+            new(7, "Tavolo 7", 107, 2, "20:48"),
+            new(8, "Tavolo 8"),
+            new(9, "Tavolo 9"),
+            new(10, "Tavolo 10", 110, 3, "21:02"),
+            new(11, "Tavolo 11"),
+            new(12, "Tavolo 12")
+        ];
+        */
+    }
+
     private enum TableFilter
     {
         All,
@@ -107,22 +141,6 @@
     }
 
     private TableFilter _currentFilter = TableFilter.All;
-
-    private readonly List<TableViewModel> _tables =
-    [
-        new(1, "Tavolo 1"),
-        new(2, "Tavolo 2", 102, 3, "20:15"),
-        new(3, "Tavolo 3"),
-        new(4, "Tavolo 4", 104, 2, "20:32"),
-        new(5, "Tavolo 5", 105, 4, "20:40"),
-        new(6, "Tavolo 6"),
-        new(7, "Tavolo 7", 107, 2, "20:48"),
-        new(8, "Tavolo 8"),
-        new(9, "Tavolo 9"),
-        new(10, "Tavolo 10", 110, 3, "21:02"),
-        new(11, "Tavolo 11"),
-        new(12, "Tavolo 12")
-    ];
 
     private int FreeTablesCount 
     { 

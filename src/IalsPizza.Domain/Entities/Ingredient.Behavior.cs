@@ -32,7 +32,7 @@ public partial class Ingredient
             throw new ArgumentException("L'identificativo dell'ingrediente non è valido.");
         }
 
-        if (ingredientId != 0)
+        if (IngredientId > 0)
         {
             throw new InvalidOperationException("L'identificativo dell'ingrediente è già stato assegnato.");
         }

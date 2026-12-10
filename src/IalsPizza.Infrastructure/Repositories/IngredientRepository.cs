@@ -95,6 +95,7 @@ public class IngredientRepository : AbstractRepository, IIngredientRepository
     public async Task<int> AddAsync(Ingredient ingredient, CancellationToken cancellationToken = default)
     {
         using IDbConnection conn = await CreateConnectionAsync(cancellationToken);
+
         const string sql = """
             insert into 
                 Ingredients (IngredientName)
@@ -116,6 +117,7 @@ public class IngredientRepository : AbstractRepository, IIngredientRepository
     public async Task UpdateAsync(Ingredient ingredient, CancellationToken cancellationToken = default)
     {
         using IDbConnection conn = await CreateConnectionAsync(cancellationToken);
+
         const string sql = """
             update 
                 Ingredients
@@ -136,6 +138,7 @@ public class IngredientRepository : AbstractRepository, IIngredientRepository
     public async Task DeleteAsync(int ingredientId, CancellationToken cancellationToken = default)
     {
         using IDbConnection conn = await CreateConnectionAsync(cancellationToken);
+
         const string sql = "delete from Ingredients where IngredientID = @ingredientId;";
 
         await conn.ExecuteAsync(
