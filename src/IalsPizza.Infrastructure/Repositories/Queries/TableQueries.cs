@@ -21,9 +21,9 @@ public class TableQueries : AbstractRepository, ITableQueries
                 t.TableID, 
                 t.TableCode,
                 o.OrderID,
+                count(ol.OrderLineID) DishCount,
                 o.OrderDate OpenedAt,
-                o.ClosedAt,
-                count(ol.OrderLineID) DishCount
+                o.ClosedAt
             from Tables t
             left join Orders o
                 on o.TableID = t.TableID

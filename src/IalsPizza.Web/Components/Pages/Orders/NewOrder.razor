@@ -1,9 +1,15 @@
 @page "/orders/new/{TableId:int}"
 
-@using IalsPizza.Application.DTOs.Dish
 @using IalsPizza.Application.DTOs.Category
-@using IalsPizza.Web.ViewModels
+@using IalsPizza.Application.DTOs.Dish
+@using IalsPizza.Application.Interfaces.Queries
 @using IalsPizza.Web.Components.Pages.Orders.Components
+@using IalsPizza.Web.Mappings
+@using IalsPizza.Web.ViewModels
+
+@inject ITableQueries tableQueries
+@inject IDishQueries dishQueries
+@inject ICategoryQueries categoryQueries
 
 <PageTitle>IAL's Pizza | Nuovo ordine</PageTitle>
 
@@ -166,54 +172,28 @@
 
     private readonly List<OrderLineViewModel> _orderLines = [];
 
-    // Dati temporanei dei tavoli.
-    private readonly List<TableViewModel> _tables =
-    [
-        new(1, "Tavolo 1"),
-        new(2, "Tavolo 2", 102, 3, DateTime.Today.AddHours(20).AddMinutes(15)),
-        new(3, "Tavolo 3"),
-        new(4, "Tavolo 4", 104, 2, DateTime.Today.AddHours(20).AddMinutes(32)),
-        new(5, "Tavolo 5", 105, 4, DateTime.Today.AddHours(20).AddMinutes(40)),
-        new(6, "Tavolo 6"),
-        new(7, "Tavolo 7", 107, 2, DateTime.Today.AddHours(20).AddMinutes(48)),
-        new(8, "Tavolo 8"),
-        new(9, "Tavolo 9"),
-        new(10, "Tavolo 10", 110, 3, DateTime.Today.AddHours(21).AddMinutes(02)),
-        new(11, "Tavolo 11"),
-        new(12, "Tavolo 12")
-    ];
+    // Dati dei tavoli.
+    private List<TableViewModel> _tables = [];
 
-    // Dati temporanei delle categorie.
-    private readonly List<CategoryDto> _categories =
-    [
-        new(1, "Pizze", "bi-egg-fried"),
-        new(2, "Contorni", "bi-basket2"),
-        new(3, "Fritti", "bi-basket"),
-        new(4, "Bevande", "bi-cup-straw"),
-        new(5, "Dolci", "bi-cake")
-    ];
+    // Dati delle categorie.
+    private List<CategoryDto> _categories = [];
 
     // Dati temporanei dei piatti.
-    private readonly List<DishDto> _dishes =
-    [
-        new(1, "Margherita", "Pomodoro, mozzarella e basilico.",
-            7.50m, true, [], 1),
+    private List<DishDto> _dishes = [];
 
-        new(2, "Marinara", "Pomodoro, aglio e origano.",
-            6.50m, true, [], 1),
+    protected override async Task OnInitializedAsync()
+    {
+        _tables = (await tableQueries.GetTablesAsync())
+            .Select(dto => dto.ToViewModel())
+            .ToList();
 
-        new(3, "Diavola", "Pomodoro, mozzarella e salame piccante.",
-            9.00m, true, [], 1),
+        _categories = (await categoryQueries.GetCategoriesWithDishCountAsync())
+            .Where(dto => dto.DishCount > 0)
+            .ToList();
 
-        new(4, "Patatine fritte", "Croccanti patatine fritte.",
-            4.00m, true, [], 2),
-
-        new(5, "Coca Cola", "Bibita in lattina.",
-            3.00m, true, [], 4),
-
-        new(6, "Tiramisù", "Dolce della casa.",
-            5.00m, true, [], 5)
-    ];
+        _dishes = (await dishQueries.GetDishesAsync())
+            .ToList();
+    }
 
     private IEnumerable<DishDto> FilteredDishes =>
         _dishes.Where(d =>
