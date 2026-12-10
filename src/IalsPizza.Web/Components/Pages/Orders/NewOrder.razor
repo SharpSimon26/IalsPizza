@@ -3,13 +3,16 @@
 @using IalsPizza.Application.DTOs.Category
 @using IalsPizza.Application.DTOs.Dish
 @using IalsPizza.Application.Interfaces.Queries
+@using IalsPizza.Application.Interfaces.Repositories
 @using IalsPizza.Web.Components.Pages.Orders.Components
 @using IalsPizza.Web.Mappings
 @using IalsPizza.Web.ViewModels
 
+@inject NavigationManager NavManager
 @inject ITableQueries tableQueries
 @inject IDishQueries dishQueries
 @inject ICategoryQueries categoryQueries
+@inject IOrderApplicationService orderApplicationService
 
 <PageTitle>IAL's Pizza | Nuovo ordine</PageTitle>
 
@@ -139,7 +142,9 @@
 
                     <button type="button"
                             class="confirm-order-button"
-                            disabled="@(_orderLines.Count == 0)">
+                            aria-label="Conferma ordine"
+                            disabled="@(_orderLines.Count == 0)"
+                            @onclick="() => SaveOrderAsync()">
                         <i class="bi bi-check-lg"></i>
                         Conferma ordine
                     </button>
@@ -169,6 +174,8 @@
     private int? _selectedCategoryId;
 
     private int _nextOrderLineId = 1;
+
+    private string? _orderSaveError = null;
 
     private readonly List<OrderLineViewModel> _orderLines = [];
 
@@ -249,5 +256,17 @@
         }
 
         _orderLines.Remove(line);
+    }
+
+    private async Task SaveOrderAsync()
+    {
+        if (_table == null)
+        {
+            _orderSaveError = "Tavolo non trovato";
+        }
+
+        await orderApplicationService.Create(_table.TableCode, _orderLines);
+
+        NavManager.NavigateTo("/orders");
     }
 }

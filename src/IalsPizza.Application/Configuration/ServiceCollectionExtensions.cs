@@ -10,6 +10,7 @@ public static class ServiceCollectionExtensions
     {
         services.AddScoped<ICategoryApplicationService, CategoryApplicationService>();
         services.AddScoped<IDishApplicationService, DishApplicationService>();
+        services.AddScoped<IOrderApplicationService, OrderApplicationService>();
         services.AddScoped<IIngredientApplicationService, IngredientApplicationService>();
         services.AddScoped<ITableApplicationService, TableApplicationService>();
 

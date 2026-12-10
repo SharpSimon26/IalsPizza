@@ -129,17 +129,23 @@
 @code {
     private OrderStatusFilter _currentFilter = OrderStatusFilter.All;
 
-    private readonly List<OrderViewModel> _orders =
-    [
-        new(110, "Tavolo 10", 3, DateTime.Today.AddHours(21).AddMinutes(2), OrderStatus.Pending),
-        new(109, "Tavolo 9", 2, DateTime.Today.AddHours(20).AddMinutes(58), OrderStatus.ToServe),
-        new(107, "Tavolo 7", 4, DateTime.Today.AddHours(20).AddMinutes(48), OrderStatus.Pending),
-        new(105, "Tavolo 5", 2, DateTime.Today.AddHours(20).AddMinutes(40), OrderStatus.Ready),
-        new(104, "Tavolo 4", 3, DateTime.Today.AddHours(20).AddMinutes(32), OrderStatus.Preparing),
-        new(103, "Tavolo 3", 2, DateTime.Today.AddHours(20).AddMinutes(25), OrderStatus.Preparing),
-        new(102, "Tavolo 2", 3, DateTime.Today.AddHours(20).AddMinutes(15), OrderStatus.Ready),
-        new(101, "Tavolo 1", 2, DateTime.Today.AddHours(20).AddMinutes(2), OrderStatus.Preparing)
-    ];
+    private List<OrderViewModel> _orders = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        _orders =
+        [
+            new(110, "Tavolo 10", 3, DateTime.Today.AddHours(21).AddMinutes(2), OrderStatus.Pending),
+            new(109, "Tavolo 9", 2, DateTime.Today.AddHours(20).AddMinutes(58), OrderStatus.ToServe),
+            new(107, "Tavolo 7", 4, DateTime.Today.AddHours(20).AddMinutes(48), OrderStatus.Pending),
+            new(105, "Tavolo 5", 2, DateTime.Today.AddHours(20).AddMinutes(40), OrderStatus.Ready),
+            new(104, "Tavolo 4", 3, DateTime.Today.AddHours(20).AddMinutes(32), OrderStatus.Preparing),
+            new(103, "Tavolo 3", 2, DateTime.Today.AddHours(20).AddMinutes(25), OrderStatus.Preparing),
+            new(102, "Tavolo 2", 3, DateTime.Today.AddHours(20).AddMinutes(15), OrderStatus.Ready),
+            new(101, "Tavolo 1", 2, DateTime.Today.AddHours(20).AddMinutes(2), OrderStatus.Preparing)
+        ];
+    }
+
 
     private IEnumerable<OrderViewModel> FilteredOrders =>
         _currentFilter switch

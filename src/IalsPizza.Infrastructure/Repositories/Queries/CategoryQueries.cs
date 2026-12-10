@@ -18,7 +18,8 @@ public class CategoryQueries : AbstractRepository, ICategoryQueries
             select 
                 DishCategoryID CategoryID, 
                 DishCategoryName CategoryName, 
-                DishCategoryIcon CategoryIcon
+                DishCategoryIcon CategoryIcon,
+                0 as DishCount
             from DishCategories
             order by DishCategoryName
             """;
