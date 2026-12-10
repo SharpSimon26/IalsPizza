@@ -1,0 +1,55 @@
+@using IalsPizza.Application.DTOs.Dish
+@using IalsPizza.Application.DTOs.Category
+
+<article class="order-dish-card">
+
+    <div class="order-dish-icon">
+        <i class="bi @GetCategoryIcon()"></i>
+    </div>
+
+    <div class="order-dish-info">
+        <h3>@Model.DishName</h3>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <p>@Model.Description</p>
+        }
+
+        <strong>
+            @Model.UnitPrice.ToString("C2",
+                System.Globalization.CultureInfo.GetCultureInfo("it-IT"))
+        </strong>
+    </div>
+
+    <button type="button"
+            class="order-dish-add"
+            title="@($"Aggiungi {Model.DishName}")"
+            aria-label="@($"Aggiungi {Model.DishName} all'ordine")"
+            @onclick="HandleAdd">
+        <i class="bi bi-plus-lg"></i>
+    </button>
+
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public DishDto Model { get; set; } = default!;
+
+    [Parameter, EditorRequired]
+    public IReadOnlyList<CategoryDto> Categories { get; set; } = [];
+
+    [Parameter]
+    public EventCallback<DishDto> OnAdd { get; set; }
+
+    private Task HandleAdd()
+    {
+        return OnAdd.InvokeAsync(Model);
+    }
+
+    private string GetCategoryIcon()
+    {
+        return Categories
+            .FirstOrDefault(c => c.CategoryId == Model.CategoryId)
+            ?.CategoryIcon ?? "bi-egg-fried";
+    }
+}

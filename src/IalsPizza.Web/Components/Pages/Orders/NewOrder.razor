@@ -1,6 +1,9 @@
 @page "/orders/new/{TableId:int}"
 
+@using IalsPizza.Application.DTOs.Dish
+@using IalsPizza.Application.DTOs.Category
 @using IalsPizza.Web.ViewModels
+@using IalsPizza.Web.Components.Pages.Orders.Components
 
 <PageTitle>IAL's Pizza | Nuovo ordine</PageTitle>
 
@@ -32,9 +35,121 @@
     }
     else
     {
-        <section class="new-order-content">
-            <!-- In seguito inseriremo qui menu e riepilogo ordine. -->
-        </section>
+        <div class="new-order-layout">
+
+            <section class="new-order-menu">
+
+                <div class="new-order-section-heading">
+                    <div>
+                        <h2>Menu</h2>
+                        <span>Seleziona i piatti da ordinare.</span>
+                    </div>
+                </div>
+
+                <div class="new-order-categories">
+
+                    <button type="button"
+                            class="@GetCategoryClass(null)"
+                            @onclick="() => SelectCategory(null)">
+                        Tutti
+                    </button>
+
+                    @foreach (var category in _categories)
+                    {
+                        <button type="button"
+                                class="@GetCategoryClass(category.CategoryId)"
+                                @onclick="() => SelectCategory(category.CategoryId)">
+                            <i class="bi @category.CategoryIcon"></i>
+                            @category.CategoryName
+                        </button>
+                    }
+
+                </div>
+
+                <div class="new-order-dishes">
+
+                    @foreach (var dish in FilteredDishes)
+                    {
+                        <OrderDishCard Model="@dish"
+                                       Categories="@_categories"
+                                       OnAdd="AddDish" />
+                    }
+
+                </div>
+
+                @if (!FilteredDishes.Any())
+                {
+                    <div class="new-order-empty">
+                        <i class="bi bi-inbox"></i>
+                        <strong>Nessun piatto disponibile</strong>
+                        <span>Non ci sono prodotti in questa categoria.</span>
+                    </div>
+                }
+
+            </section>
+
+            <aside class="new-order-summary">
+
+                <div class="new-order-section-heading">
+                    <div>
+                        <h2>Riepilogo ordine</h2>
+                        <span>@_orderLines.Count prodotti selezionati.</span>
+                    </div>
+                </div>
+
+                @if (_orderLines.Count > 0)
+                {
+                    <div class="new-order-lines">
+
+                        @foreach (var line in _orderLines)
+                        {
+                            <div class="new-order-line" @key="line.OrderLineId">
+
+                                <div>
+                                    <strong>@line.DishName</strong>
+                                    <span>
+                                        @line.UnitPrice.ToString("C2",
+                                            System.Globalization.CultureInfo.GetCultureInfo("it-IT"))
+                                    </span>
+                                </div>
+
+                                <button type="button"
+                                        title="Rimuovi prodotto"
+                                        aria-label="@($"Rimuovi {line.DishName}")"
+                                        @onclick="() => RemoveOrderLine(line.OrderLineId)">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+
+                            </div>
+                        }
+
+                    </div>
+
+                    <div class="new-order-total">
+                        <span>Totale</span>
+                        <strong>@OrderTotal.ToString("C2",
+                            System.Globalization.CultureInfo.GetCultureInfo("it-IT"))</strong>
+                    </div>
+
+                    <button type="button"
+                            class="confirm-order-button"
+                            disabled="@(_orderLines.Count == 0)">
+                        <i class="bi bi-check-lg"></i>
+                        Conferma ordine
+                    </button>
+                }
+                else
+                {
+                    <div class="new-order-summary-empty">
+                        <i class="bi bi-basket"></i>
+                        <strong>Nessun prodotto aggiunto</strong>
+                        <span>Seleziona un piatto dal menu per iniziare.</span>
+                    </div>
+                }
+
+            </aside>
+
+        </div>
     }
 
 </div>
@@ -45,7 +160,13 @@
 
     private TableViewModel? _table;
 
-    // Dati temporanei: in seguito saranno recuperati tramite Application.
+    private int? _selectedCategoryId;
+
+    private int _nextOrderLineId = 1;
+
+    private readonly List<OrderLineViewModel> _orderLines = [];
+
+    // Dati temporanei dei tavoli.
     private readonly List<TableViewModel> _tables =
     [
         new(1, "Tavolo 1"),
@@ -62,9 +183,91 @@
         new(12, "Tavolo 12")
     ];
 
+    // Dati temporanei delle categorie.
+    private readonly List<CategoryDto> _categories =
+    [
+        new(1, "Pizze", "bi-egg-fried"),
+        new(2, "Contorni", "bi-basket2"),
+        new(3, "Fritti", "bi-basket"),
+        new(4, "Bevande", "bi-cup-straw"),
+        new(5, "Dolci", "bi-cake")
+    ];
+
+    // Dati temporanei dei piatti.
+    private readonly List<DishDto> _dishes =
+    [
+        new(1, "Margherita", "Pomodoro, mozzarella e basilico.",
+            7.50m, true, [], 1),
+
+        new(2, "Marinara", "Pomodoro, aglio e origano.",
+            6.50m, true, [], 1),
+
+        new(3, "Diavola", "Pomodoro, mozzarella e salame piccante.",
+            9.00m, true, [], 1),
+
+        new(4, "Patatine fritte", "Croccanti patatine fritte.",
+            4.00m, true, [], 2),
+
+        new(5, "Coca Cola", "Bibita in lattina.",
+            3.00m, true, [], 4),
+
+        new(6, "Tiramisù", "Dolce della casa.",
+            5.00m, true, [], 5)
+    ];
+
+    private IEnumerable<DishDto> FilteredDishes =>
+        _dishes.Where(d =>
+            d.IsAvailable &&
+            (_selectedCategoryId is null ||
+             d.CategoryId == _selectedCategoryId));
+
+    private decimal OrderTotal =>
+        _orderLines
+            .Where(l => l.Status != LineStatus.Cancelled)
+            .Sum(l => l.Total);
+
     protected override void OnParametersSet()
     {
         _table = _tables.FirstOrDefault(t =>
             t.TableId == TableId && !t.IsOccupied);
+    }
+
+    private void SelectCategory(int? categoryId)
+    {
+        _selectedCategoryId = categoryId;
+    }
+
+    private string GetCategoryClass(int? categoryId)
+    {
+        return _selectedCategoryId == categoryId
+            ? "new-order-category active"
+            : "new-order-category";
+    }
+
+    private void AddDish(DishDto dish)
+    {
+        var orderLine = new OrderLineViewModel(
+            OrderLineId: _nextOrderLineId++,
+            DishId: dish.DishId,
+            DishName: dish.DishName,
+            Quantity: 1,
+            UnitPrice: dish.UnitPrice,
+            Notes: null,
+            Status: LineStatus.Pending);
+
+        _orderLines.Add(orderLine);
+    }
+
+    private void RemoveOrderLine(int orderLineId)
+    {
+        var line = _orderLines.FirstOrDefault(l =>
+            l.OrderLineId == orderLineId);
+
+        if (line is null)
+        {
+            return;
+        }
+
+        _orderLines.Remove(line);
     }
 }
