@@ -5,7 +5,7 @@ public sealed record TableViewModel(
     string TableCode,
     int? OrderId = null,
     int DishCount = 0,
-    string? OpenedAt = null)
+    DateTime? OpenedAt = null)
 {
     public bool IsOccupied => OrderId.HasValue;
 }

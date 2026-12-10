@@ -2,6 +2,7 @@
 using IalsPizza.Application.DTOs.Table;
 using IalsPizza.Application.Interfaces.Queries;
 using IalsPizza.Infrastructure.Database;
+using IalsPizza.Infrastructure.Models;
 using System.Data;
 
 namespace IalsPizza.Infrastructure.Repositories.Queries;
@@ -14,17 +15,35 @@ public class TableQueries : AbstractRepository, ITableQueries
     {
         using IDbConnection conn = await CreateConnectionAsync(cancellationToken);
 
+        // Query su tavoli ed eventuali ordini aperti associati
         const string sql = """
-            select TableID, TableCode
-            from Tables
-            order by TableCode
+            select 
+                t.TableID, 
+                t.TableCode,
+                o.OrderID,
+                o.OrderDate OpenedAt,
+                o.ClosedAt,
+                count(ol.OrderLineID) DishCount
+            from Tables t
+            left join Orders o
+                on o.TableID = t.TableID
+            left join OrderLines ol
+                on ol.OrderID = o.OrderID
+            group by
+                t.TableID,
+                t.TableCode,
+                o.OrderID,
+                o.OrderDate,
+                o.ClosedAt
+            having o.ClosedAt is NULL
+            order by t.TableCode
             """;
 
-        var rows = await conn.QueryAsync<TableDto>(
+        var results = await conn.QueryAsync<TableDto>(
             new CommandDefinition(
                 sql,
                 cancellationToken: cancellationToken));
 
-        return rows.AsList();
+        return results.AsList();
     }
 }

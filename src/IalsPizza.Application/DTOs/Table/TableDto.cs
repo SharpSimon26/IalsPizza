@@ -2,4 +2,8 @@
 
 public sealed record TableDto(
     int TableId,
-    string TableCode);
+    string TableCode,
+    int? OrderId = null,
+    int DishCount = 0,
+    DateTime? OpenedAt = null,
+    DateTime? ClosedAt = null);

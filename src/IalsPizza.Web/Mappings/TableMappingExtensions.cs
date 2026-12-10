@@ -9,6 +9,9 @@ public static class TableMappingExtensions
     {
         return new TableViewModel(
             TableId: dto.TableId,
-            TableCode: dto.TableCode);
+            TableCode: dto.TableCode,
+            OrderId: dto.OrderId,
+            DishCount: dto.DishCount,
+            OpenedAt: dto.OpenedAt);
     }
 }
