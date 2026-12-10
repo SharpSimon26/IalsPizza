@@ -18,9 +18,14 @@ public class CategoryRepository : AbstractRepository, ICategoryRepository
         using IDbConnection conn = await CreateConnectionAsync(cancellationToken);
 
         const string sql = """
-            select DishCategoryID, DishCategoryName, DishCategoryIcon
-            from DishCategories
-            where DishCategoryID = @categoryID;
+            select 
+                DishCategoryID, 
+                DishCategoryName, 
+                DishCategoryIcon
+            from 
+                DishCategories
+            where 
+                DishCategoryID = @categoryID;
             """;
 
         var row = await conn.QuerySingleOrDefaultAsync<CategoryRow>(
@@ -42,9 +47,12 @@ public class CategoryRepository : AbstractRepository, ICategoryRepository
         using IDbConnection conn = await CreateConnectionAsync(cancellationToken);
 
         const string sql = """
-            select 1
-            from DishCategories
-            where DishCategoryName = @categoryName
+            select 
+                1
+            from 
+                DishCategories
+            where 
+                DishCategoryName = @categoryName
                 and (@excludeId is null or DishCategoryID <> @excludeId);
             """;
 
@@ -61,9 +69,12 @@ public class CategoryRepository : AbstractRepository, ICategoryRepository
     {
         using IDbConnection conn = await CreateConnectionAsync(cancellationToken);
         const string sql = """
-            insert into DishCategories (DishCategoryName, DishCategoryIcon)
-            output inserted.DishCategoryID
-            values (@categoryName)
+            insert into 
+                DishCategories (DishCategoryName, DishCategoryIcon)
+            output 
+                inserted.DishCategoryID
+            values 
+                (@categoryName, @categoryIcon)
             """;
 
         var newId = await conn.ExecuteScalarAsync<int>(
@@ -79,15 +90,19 @@ public class CategoryRepository : AbstractRepository, ICategoryRepository
     {
         using IDbConnection conn = await CreateConnectionAsync(cancellationToken);
         const string sql = """
-            update DishCategories
-            set DishCategoryName = @CategoryName, DishCategoryIcon = @CategoryIcon
-            where DishCategoryID = @CategoryID
+            update 
+                DishCategories
+            set 
+                DishCategoryName = @CategoryName, 
+                DishCategoryIcon = @CategoryIcon
+            where 
+                DishCategoryID = @CategoryId
             """;
 
         await conn.ExecuteAsync(
             new CommandDefinition(
                 sql,
-                new { CategoryName = category.CategoryName, CategoryIcon = category.CategoryIcon, CategoryID = category.CategoryId },
+                new { CategoryName = category.CategoryName, CategoryIcon = category.CategoryIcon, CategoryId = category.CategoryId },
                 cancellationToken: cancellationToken
         ));
     }

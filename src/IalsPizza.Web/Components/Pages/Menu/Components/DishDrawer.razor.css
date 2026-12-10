@@ -102,6 +102,28 @@
     border-color: var(--accent);
 }
 
+.form-field .select-wrapper {
+    position: relative;
+}
+
+.form-field .select-wrapper select {
+    appearance: none;
+    padding-right: 40px;
+}
+
+.form-field .select-wrapper::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 16px;
+    width: 7px;
+    height: 7px;
+    border-right: 1.5px solid var(--app-muted);
+    border-bottom: 1.5px solid var(--app-muted);
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+}
+
 .form-field textarea {
     resize: vertical;
 }

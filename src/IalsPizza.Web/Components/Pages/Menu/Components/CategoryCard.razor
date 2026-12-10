@@ -1,0 +1,58 @@
+@using IalsPizza.Web.ViewModels
+
+<article class="category-management-card" @key="Model.CategoryId">
+
+    <div class="category-management-info">
+        <div class="category-management-icon">
+            <i class="bi @Model.CategoryIcon"></i>
+        </div>
+
+        <div class="category-management-details">
+            <strong>@Model.CategoryName</strong>
+            <span>
+                @DishCount @(DishCount == 1 ? "piatto" : "piatti")
+            </span>
+        </div>
+    </div>
+
+    <div class="category-management-actions">
+        <button type="button"
+                title="Modifica categoria"
+                aria-label="Modifica categoria"
+                @onclick="HandleEdit">
+            <i class="bi bi-pencil"></i>
+        </button>
+
+        <button type="button"
+                title="Elimina categoria"
+                aria-label="Elimina categoria"
+                @onclick="HandleDelete">
+            <i class="bi bi-trash"></i>
+        </button>
+    </div>
+
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public CategoryViewModel Model { get; set; } = default!;
+
+    [Parameter]
+    public int DishCount { get; set; }
+
+    [Parameter]
+    public EventCallback<CategoryViewModel> OnEdit { get; set; }
+
+    [Parameter]
+    public EventCallback<CategoryViewModel> OnDelete { get; set; }
+
+    private Task HandleEdit()
+    {
+        return OnEdit.InvokeAsync(Model);
+    }
+
+    private Task HandleDelete()
+    {
+        return OnDelete.InvokeAsync(Model);
+    }
+}

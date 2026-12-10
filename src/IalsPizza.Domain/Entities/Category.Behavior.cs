@@ -6,10 +6,7 @@ public partial class Category
 {
     public Category(string categoryName, string? categoryIcon)
     {
-        if (string.IsNullOrWhiteSpace(categoryName))
-        {
-            throw new ArgumentException("Il nome della categoria è obbligatorio.");
-        }
+        ValidateDetails(categoryName);
 
         CategoryName = categoryName.Capitalize();
         ChangeIcon(categoryIcon);
@@ -25,6 +22,29 @@ public partial class Category
             CategoryName = categoryName,
             CategoryIcon = categoryIcon
         };
+    }
+
+    public void UpdateDetails(string categoryName, string? categoryIcon)
+    {
+        ValidateDetails(categoryName);
+
+        CategoryName = categoryName.Capitalize();
+        ChangeIcon(categoryIcon);
+    }
+
+    public void AssignId(int categoryId)
+    {
+        if (categoryId <= 0)
+        {
+            throw new ArgumentException("L'identificativo della categoria non è valido.");
+        }
+
+        if (CategoryId != 0)
+        {
+            throw new InvalidOperationException("L'identificativo della categorua è già stato assegnato.");
+        }
+
+        CategoryId = categoryId;
     }
 
     public void Rename(string newName)
@@ -52,5 +72,13 @@ public partial class Category
         }
 
         CategoryIcon = trimmed;
+    }
+
+    private static void ValidateDetails(string categoryName)
+    {
+        if (string.IsNullOrWhiteSpace(categoryName))
+        {
+            throw new ArgumentException("Il nome della categoria è obbligatorio.");
+        }
     }
 }

@@ -47,14 +47,15 @@
 
                 <div class="form-field">
                     <label for="dishCategory">Categoria *</label>
-                    <select id="dishCategory"
-                            @bind="Model.CategoryId">
-                        <option value="">Seleziona una categoria</option>
-                        @foreach (var category in Categories)
-                        {
-                            <option value="@category.CategoryId">@category.CategoryName</option>
-                        }
-                    </select>
+                    <div class="select-wrapper">
+                        <select id="dishCategory" @bind="Model.CategoryId" required>
+                            <option value="0">Seleziona una categoria</option>
+                            @foreach (var category in Categories)
+                            {
+                                <option value="@category.CategoryId">@category.CategoryName</option>
+                            }
+                        </select>
+                    </div>
                 </div>
 
                 <div class="form-field">
@@ -78,7 +79,7 @@
                     </span>
 
                     <div class="ingredient-options">
-                        @foreach (var ingredient in AvailableIngredients)
+                        @foreach (var ingredient in AvailableIngredients.OrderBy(m => m.IngredientName))
                         {
                             <label class="ingredient-option" @key="ingredient.IngredientId">
                                 <input type="checkbox"

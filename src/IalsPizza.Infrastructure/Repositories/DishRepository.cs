@@ -31,7 +31,7 @@ public class DishRepository : AbstractRepository, IDishRepository
                 DishID = @DishId;
 
             select 
-                DishID
+                DishID,
                 IngredientID IngredientId, 
                 DisplayOrder
             from 
@@ -101,7 +101,7 @@ public class DishRepository : AbstractRepository, IDishRepository
                 when exists (
                     select *
                     from Dishes
-                    where DishCategoryID = CategoryId
+                    where DishCategoryID = @CategoryId
                 )
                 then 1
                 else 0

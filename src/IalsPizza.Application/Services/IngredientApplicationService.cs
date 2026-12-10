@@ -38,15 +38,17 @@ public class IngredientApplicationService : IIngredientApplicationService
             throw new InvalidOperationException($"L'ingrediente' '{ingredient.IngredientName}' esiste già.");
         }
 
-        var newId = await _ingredientRepository.AddAsync(ingredient, cancellationToken);
+        var ingredientId = await _ingredientRepository.AddAsync(ingredient, cancellationToken);
 
-        return ingredient.ToDto(newId);
+        ingredient.AssignId(ingredientId);
+
+        return ingredient.ToDto();
     }
 
     public async Task<IngredientDto> UpdateAsync(UpdateIngredientRequest request, CancellationToken cancellationToken = default)
     {
         var ingredient = await _ingredientRepository.GetByIdAsync(request.IngredientId, cancellationToken)
-                       ?? throw new InvalidOperationException("Ingrediente non trovato.");
+                       ?? throw new KeyNotFoundException("Ingrediente non trovato.");
 
         ingredient.Rename(request.IngredientName);
 
@@ -63,7 +65,7 @@ public class IngredientApplicationService : IIngredientApplicationService
     public async Task DeleteAsync(int ingredientId, CancellationToken cancellationToken = default)
     {
         var ingredient = await _ingredientRepository.GetByIdAsync(ingredientId, cancellationToken)
-            ?? throw new InvalidOperationException("Ingrediente non trovato.");
+            ?? throw new KeyNotFoundException("Ingrediente non trovato.");
 
         if (await _dishRepository.IsIngredientUsedAsync(ingredientId, cancellationToken))
         {

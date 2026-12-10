@@ -1,0 +1,87 @@
+.category-management-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 42px;
+    height: 42px;
+    border-radius: 9px;
+    background: var(--app-bg);
+    color: var(--accent-hover);
+    font-size: 1.15rem;
+}
+
+.category-management-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 68px;
+    padding: 15px;
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+    border-radius: 10px;
+}
+
+.category-management-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+}
+
+.category-management-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.category-management-details {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.category-management-card strong {
+    color: var(--app-text);
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.category-management-details span {
+    color: var(--app-muted);
+    font-size: .75rem;
+}
+
+.category-management-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.category-management-actions button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border: 1px solid var(--app-border);
+    border-radius: 7px;
+    background: var(--app-surface);
+    color: var(--app-muted);
+    cursor: pointer;
+    transition: all .2s ease;
+}
+
+.category-management-actions button:hover {
+    border-color: var(--accent);
+    background: var(--app-bg);
+    color: var(--accent-hover);
+}
+
+.category-management-actions button:last-child:hover {
+    border-color: #dc3545;
+    background: #dc3545;
+    color: #fff;
+}

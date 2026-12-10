@@ -5,28 +5,15 @@ public partial class Dish
     private readonly List<DishIngredient> _ingredients = [];
     public IReadOnlyCollection<DishIngredient> Ingredients => _ingredients.AsReadOnly();
 
-    public Dish(int dishCategoryId, string dishName, decimal unitPrice, string? dishDescription = null)
+    public Dish(int dishCategoryId, string dishName, decimal unitPrice, bool isAvailable = true, string? dishDescription = null)
     {
-        if (dishCategoryId <= 0)
-        {
-            throw new ArgumentException("La categoria del piatto non è valida.");
-        }
-
-        if (string.IsNullOrWhiteSpace(dishName))
-        {
-            throw new ArgumentException("Il nome del piatto è obbligatorio.");
-        }
-
-        if (unitPrice < 0)
-        {
-            throw new ArgumentException("Il prezzo non può essere negativo.");
-        }
+        ValidateDetails(dishCategoryId, dishName, unitPrice);
 
         DishCategoryId = dishCategoryId;
         DishName = dishName.Trim();
-        UnitPrice = unitPrice;
         DishDescription = dishDescription?.Trim();
-        IsAvailable = true;
+        UnitPrice = unitPrice;
+        IsAvailable = isAvailable;
     }
 
     private Dish() { }
@@ -51,21 +38,30 @@ public partial class Dish
         return dish;
     }
 
-    public void UpdateDetails(string newName, string? newDescription, int newCategoryId)
+    public void UpdateDetails(int dishCategoryId, string dishName, string? dishDescription, decimal unitPrice, bool isAvailable)
     {
-        if (string.IsNullOrWhiteSpace(newName))
+        ValidateDetails(dishCategoryId, dishName, unitPrice);
+
+        DishCategoryId = dishCategoryId;
+        DishName = dishName.Trim();
+        DishDescription = dishDescription?.Trim();
+        UnitPrice = unitPrice;
+        IsAvailable = isAvailable;
+    }
+
+    public void AssignId(int dishId)
+    {
+        if (dishId <= 0)
         {
-            throw new ArgumentException("Il nome del piatto è obbligatorio.");
+            throw new ArgumentException("L'identificativo del piatto non è valido.");
         }
 
-        if (newCategoryId <= 0)
+        if (DishId != 0)
         {
-            throw new ArgumentException("Categoria non valida.");
+            throw new InvalidOperationException("L'identificativo del piatto è già stato assegnato.");
         }
 
-        DishName = newName.Trim();
-        DishDescription = newDescription?.Trim();
-        DishCategoryId = newCategoryId;
+        DishId = dishId;
     }
 
     public void ChangePrice(decimal newPrice)
@@ -151,6 +147,24 @@ public partial class Dish
         for (var index = 0; index < ids.Count; index++)
         {
             AddIngredient(ids[index], index + 1);
+        }
+    }
+
+    private static void ValidateDetails(int dishCategoryId, string dishName, decimal unitPrice)
+    {
+        if (dishCategoryId <= 0)
+        {
+            throw new ArgumentException("La categoria del piatto non è valida.");
+        }
+
+        if (string.IsNullOrWhiteSpace(dishName))
+        {
+            throw new ArgumentException("Il nome del piatto è obbligatorio.");
+        }
+
+        if (unitPrice < 0)
+        {
+            throw new ArgumentException("Il prezzo non può essere negativo.");
         }
     }
 }

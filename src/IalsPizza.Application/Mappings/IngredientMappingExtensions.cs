@@ -11,11 +11,4 @@ public static class IngredientMappingExtensions
             ingredient.IngredientId, 
             ingredient.IngredientName);
     }
-
-    public static IngredientDto ToDto(this Ingredient ingredient, int newId)
-    {
-        return new IngredientDto(
-            newId, 
-            ingredient.IngredientName);
-    }
 }

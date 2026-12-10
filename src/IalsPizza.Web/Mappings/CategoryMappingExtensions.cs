@@ -5,6 +5,21 @@ namespace IalsPizza.Web.Mappings;
 
 public static class CategoryMappingExtensions
 {
+    public static CreateCategoryRequest ToCreateRequest(this CategoryFormViewModel viewModel)
+    {
+        return new CreateCategoryRequest(
+            CategoryName: viewModel.CategoryName,
+            CategoryIcon: viewModel.CategoryIcon);
+    }
+
+    public static UpdateCategoryRequest ToUpdateRequest(this CategoryFormViewModel viewModel)
+    {
+        return new UpdateCategoryRequest(
+            CategoryId: viewModel.CategoryId.GetValueOrDefault(),
+            CategoryName: viewModel.CategoryName,
+            CategoryIcon: viewModel.CategoryIcon);
+    }
+
     public static CategoryViewModel ToViewModel(this CategoryDto dto)
     {
         return new CategoryViewModel(

@@ -16,16 +16,4 @@ public static class DishMappingExtensions
             Ingredients: dish.Ingredients.Select(m => m.IngredientId).ToList(), 
             CategoryId: dish.DishCategoryId);
     }
-
-    public static DishDto ToDto(this Dish dish, int dishId)
-    {
-        return new DishDto(
-            DishId: dishId, 
-            DishName: dish.DishName, 
-            Description: dish.DishDescription, 
-            UnitPrice: dish.UnitPrice, 
-            IsAvailable: dish.IsAvailable, 
-            Ingredients: dish.Ingredients.Select(m => m.IngredientId).ToList(), 
-            CategoryId: dish.DishCategoryId);
-    }
 }

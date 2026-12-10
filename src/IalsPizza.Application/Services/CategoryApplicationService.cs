@@ -31,22 +31,26 @@ public class CategoryApplicationService : ICategoryApplicationService
 
     public async Task<CategoryDto> CreateAsync(CreateCategoryRequest request, CancellationToken cancellationToken = default)
     {
-        var category = new Category(request.CategoryName, request.CategoryIcon);
+        var category = new Category(
+            categoryName: request.CategoryName,
+            categoryIcon: request.CategoryIcon);
 
         if (await _categoryRepository.ExistsByNameAsync(category.CategoryName, cancellationToken: cancellationToken))
         {
             throw new InvalidOperationException($"La categoria '{category.CategoryName}' esiste già.");
         }
 
-        int newId = await _categoryRepository.AddAsync(category, cancellationToken);
+        int categoryId = await _categoryRepository.AddAsync(category, cancellationToken);
 
-        return category.ToDto(newId);
+        category.AssignId(categoryId);
+
+        return category.ToDto();
     }
 
     public async Task<CategoryDto> UpdateAsync(UpdateCategoryRequest request, CancellationToken cancellationToken = default)
     {
         var category = await _categoryRepository.GetByIdAsync(request.CategoryId, cancellationToken)
-                       ?? throw new InvalidOperationException("Categoria non trovata.");
+                       ?? throw new KeyNotFoundException("Categoria non trovata.");
 
         category.Rename(request.CategoryName);
         category.ChangeIcon(request.CategoryIcon);
@@ -64,7 +68,7 @@ public class CategoryApplicationService : ICategoryApplicationService
     public async Task DeleteAsync(int categoryId, CancellationToken cancellationToken = default)
     {
         var category = await _categoryRepository.GetByIdAsync(categoryId, cancellationToken) 
-            ?? throw new InvalidOperationException("Categoria non trovata");
+            ?? throw new KeyNotFoundException("Categoria non trovata");
 
         if (await _dishRepository.IsCategoryUsedAsync(categoryId, cancellationToken))
         {

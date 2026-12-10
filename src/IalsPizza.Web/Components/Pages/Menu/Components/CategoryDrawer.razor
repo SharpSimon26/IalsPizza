@@ -1,0 +1,125 @@
+@using IalsPizza.Web.ViewModels
+@if (IsOpen)
+{
+    <div class="drawer-backdrop" @onclick="OnClose">
+        <aside class="dish-drawer" @onclick:stopPropagation>
+
+            <div class="drawer-header">
+                <div>
+                    <h2>@(IsEditing
+                        ? "Modifica categoria"
+                        : "Nuova categoria")</h2>
+
+                    <span>@(IsEditing
+                        ? "Modifica il nome della categoria selezionata."
+                        : "Inserisci il nome della nuova categoria.")</span>
+                </div>
+
+                <button type="button"
+                        class="drawer-close"
+                        @onclick="OnClose"
+                        aria-label="Chiudi pannello">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <form class="dish-form"
+                  @onsubmit="OnSave"
+                  @onsubmit:preventDefault>
+
+                <div class="form-field">
+                    <label for="categoryName">Nome categoria *</label>
+
+                    <input id="categoryName"
+                           type="text"
+                           @bind="@Model.CategoryName"
+                           placeholder="Es. Pizze"
+                           maxlength="50"
+                           required />
+                </div>
+
+                <div class="form-field">
+                    <label for="categoryIcon">Icona</label>
+                    <div class="select-wrapper">
+                        <select id="categoryIcon" @bind="Model.CategoryIcon">
+                            <option value=" ">Seleziona un' icona</option>
+                            @foreach (var icon in AvailableIcons ?? [])
+                            {
+                                <option value="@icon.Icon">@icon.Name</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="category-icon-preview">
+                        <i class="bi @Model.CategoryIcon"></i>
+                        <span>Anteprima icona</span>
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+                {
+                    <div class="form-error">
+                        <i class="bi bi-exclamation-circle"></i>
+                        @ErrorMessage
+                    </div>
+                }
+
+                <div class="drawer-footer">
+
+                    <button type="button"
+                            class="drawer-cancel"
+                            @onclick="OnClose">
+                        Annulla
+                    </button>
+
+                    <button type="submit" class="drawer-save">
+                        <i class="bi bi-check-lg"></i>
+                        @(IsEditing ? "Salva modifiche" : "Salva categoria")
+                    </button>
+
+                </div>
+
+            </form>
+
+        </aside>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public bool IsOpen { get; set; }
+
+    [Parameter]
+    public bool IsEditing { get; set; }
+
+    [Parameter, EditorRequired]
+    public CategoryFormViewModel Model { get; set; } = new();
+
+    [Parameter]
+    public string? ErrorMessage { get; set; }
+
+    [Parameter]
+    public EventCallback OnSave { get; set; }
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    private static (string Name, string Icon)[] AvailableIcons =>
+    [
+        ("Bicchiere", "bi-cup-straw"),
+        ("Biscotto", "bi-cookie"),
+        ("Carrello", "bi-basket"),
+        ("Cestino", "bi-basket2"),
+        ("Cuore", "bi-heart"),
+        ("Dolce", "bi-cake"),
+        ("Etichetta", "bi-tag"),
+        ("Foglia", "bi-leaf"),
+        ("Goccia", "bi-droplet"),
+        ("Mare", "bi-water"),
+        ("Negozio", "bi-shop"),
+        ("Stella", "bi-star"),
+        ("Tazza", "bi-cup-hot"),
+        ("Torta", "bi-cake2"),
+        ("Uovo fritto", "bi-egg-fried")
+    ];
+}

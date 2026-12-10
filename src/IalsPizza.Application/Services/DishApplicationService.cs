@@ -19,7 +19,7 @@ public class DishApplicationService : IDishApplicationService
         _ingredientRepository = ingredientRepository;
     }
 
-    public async Task<DishDto?> GetByIdAsync(int dishId, CancellationToken cancellationToken)
+    public async Task<DishDto?> GetByIdAsync(int dishId, CancellationToken cancellationToken = default)
     {
         var dish = await _dishRepository.GetByIdAsync(dishId, cancellationToken);
 
@@ -34,10 +34,11 @@ public class DishApplicationService : IDishApplicationService
     public async Task<DishDto> CreateAsync(CreateDishRequest request, CancellationToken cancellationToken = default)
     {
         var dish = new Dish(
-            request.CategoryId, 
-            request.DishName, 
-            request.UnitPrice, 
-            request.Description);
+            dishCategoryId: request.CategoryId, 
+            dishName: request.DishName, 
+            unitPrice: request.UnitPrice, 
+            dishDescription: request.Description,
+            isAvailable: request.IsAvailable);
 
         dish.ReplaceIngredients(request.Ingredients);
 
@@ -58,17 +59,21 @@ public class DishApplicationService : IDishApplicationService
 
         var dishId = await _dishRepository.AddAsync(dish, cancellationToken);
 
-        return dish.ToDto(dishId);
+        dish.AssignId(dishId);
+
+        return dish.ToDto();
     }
 
     public async Task<DishDto> UpdateAsync(UpdateDishRequest request, CancellationToken cancellationToken = default)
     {
-        var dish = Dish.Rehydrate(
-            dishId: request.DishId, 
-            dishCategoryId: request.CategoryId, 
-            dishName: request.DishName, 
-            dishDescription: request.Description, 
-            unitPrice: request.UnitPrice, 
+        var dish = await _dishRepository.GetByIdAsync(request.DishId, cancellationToken)
+            ?? throw new KeyNotFoundException($"Il piatto con id '{request.DishId}' non esiste");
+
+        dish.UpdateDetails(
+            dishCategoryId: request.CategoryId,
+            dishName: request.DishName,
+            dishDescription: request.Description,
+            unitPrice: request.UnitPrice,
             isAvailable: request.IsAvailable);
 
         dish.ReplaceIngredients(request.Ingredients);

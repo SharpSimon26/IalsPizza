@@ -9,6 +9,7 @@
 @inject IJSRuntime JS
 @inject ILogger<Menu> Logger
 @inject ICategoryQueries categoryQueries
+@inject ICategoryApplicationService categoryApplicationService
 @inject IDishQueries dishQueries
 @inject IDishApplicationService dishApplicationService
 @inject IIngredientQueries ingredientQueries
@@ -21,9 +22,13 @@
     <div class="menu-heading">
         <div>
             <p>
-                @(_currentSection == MenuSection.Dishes
-                    ? "Consulta i prodotti del menu e verifica la loro disponibilità."
-                    : "Gestisci gli ingredienti disponibili e utilizzabili nei piatti.")
+                @(_currentSection switch
+                {
+                    MenuSection.Dishes => "Consulta i prodotti del menu e verifica la loro disponibilità.",
+                    MenuSection.Ingredients => "Gestisci gli ingredienti disponibili e utilizzabili nei piatti.",
+                    MenuSection.Categories => "Organizza i piatti del menu attraverso le categorie.",
+                    _ => ""
+                })
             </p>
         </div>
 
@@ -34,15 +39,23 @@
                 Nuovo piatto
             </button>
         }
-        else
+        else if (_currentSection == MenuSection.Ingredients)
         {
             <button class="add-dish-button" @onclick="OpenIngredientDrawer">
                 <i class="bi bi-plus-lg"></i>
                 Nuovo ingrediente
             </button>
         }
+        else
+        {
+            <button class="add-dish-button" @onclick="OpenCategoryDrawer">
+                <i class="bi bi-plus-lg"></i>
+                Nuova categoria
+            </button>
+        }
     </div>
 
+    @* Selezione sezioni menù Piatti - Ingredienti - Categorie *@
     <div class="menu-tabs" role="tablist" aria-label="Sezioni menu">
 
         <button type="button"
@@ -63,6 +76,16 @@
 
             <i class="bi bi-list-check"></i>
             Ingredienti
+        </button>
+
+        <button type="button"
+                class="menu-tab @(_currentSection == MenuSection.Categories ? "active" : "")"
+                role="tab"
+                aria-selected="@(_currentSection == MenuSection.Categories)"
+                @onclick="() => SetSection(MenuSection.Categories)">
+
+            <i class="bi bi-grid"></i>
+            Categorie
         </button>
 
     </div>
@@ -138,9 +161,10 @@
 
                 @foreach (var dish in FilteredDishes)
                 {
-                    <DishCard Model="@dish"
-                              Categories = "@_categories"
-                              AvailableIngredients="@_availableIngredients"
+                    <DishCard @key="@dish.DishId"
+                              Model="@dish"
+                              Categories="@_categories"
+                              AvailableIngredients="@_ingredients"
                               OnEdit="OpenEditDishDrawer" />
                 }
 
@@ -157,7 +181,7 @@
 
         </section>
     }
-    else
+    else if (_currentSection == MenuSection.Ingredients)
     {
         <section class="ingredient-management-section">
 
@@ -168,7 +192,7 @@
                 </div>
 
                 <span class="ingredient-management-count">
-                    @_availableIngredients.Count ingredienti
+                    @_ingredients.Count ingredienti
                 </span>
             </div>
 
@@ -182,9 +206,10 @@
 
             <div class="ingredient-management-grid">
 
-                @foreach (var ingredient in _availableIngredients.OrderBy(i => i.IngredientName))
+                @foreach (var ingredient in _ingredients.OrderBy(i => i.IngredientName))
                 {
-                    <IngredientCard Model="@ingredient"
+                    <IngredientCard @key="@ingredient.IngredientId"
+                                    Model="@ingredient"
                                     OnEdit="OpenEditIngredientDrawer"
                                     OnDelete="DeleteIngredientAsync" />
                 }
@@ -193,12 +218,50 @@
 
         </section>
     }
+    else
+    {
+        <section class="category-management-section">
+
+            <div class="menu-section-heading">
+                <div>
+                    <h2>Categorie</h2>
+                    <span>Elenco delle categorie disponibili.</span>
+                </div>
+
+                <span class="ingredient-management-count">
+                    @_categories.Count Categorie
+                </span>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(_categoryDeleteError))
+            {
+                <div class="form-error" role="alert">
+                    <i class="bi bi-exclamation-circle"></i>
+                    @_categoryDeleteError
+                </div>
+            }
+
+            <div class="category-management-grid">
+
+                @foreach (var category in _categories.OrderBy(i => i.CategoryName))
+                {
+                    <CategoryCard @key="@category.CategoryId"
+                                  Model="@category"
+                                  DishCount="@GetDishCount(category.CategoryId)"
+                                  OnEdit="OpenEditCategoryDrawer"
+                                  OnDelete="DeleteCategoryAsync" />
+                }
+
+            </div>
+
+        </section>
+    }
 
     <DishDrawer IsOpen="@_isDishDrawerOpen"
-                IsEditing="_dishFormViewModel.DishId.HasValue"
+                IsEditing="@(_dishFormViewModel.DishId.HasValue)"
                 Model="@_dishFormViewModel"
                 Categories="@_categories"
-                AvailableIngredients="@_availableIngredients"
+                AvailableIngredients="@_ingredients"
                 ErrorMessage="@_dishformError"
                 OnSave="SaveDishAsync"
                 OnClose="CloseDishDrawer" />
@@ -210,17 +273,24 @@
                       OnSave="SaveIngredientAsync"
                       OnClose="CloseIngredientDrawer" />
 
+    <CategoryDrawer IsOpen="_isCategoryDrawerOpen"
+                    IsEditing="@(_categoryFormViewModel.CategoryId.HasValue)"
+                    Model="@_categoryFormViewModel"
+                    ErrorMessage="@_categoryFormError"
+                    OnSave="SaveCategoryAsync"
+                    OnClose="CloseCategoryDrawer" />
+
 </div>
 
 @code {
 
-    private List<IngredientViewModel> _availableIngredients = [];
+    private List<IngredientViewModel> _ingredients = [];
     private List<CategoryViewModel> _categories = [];
     private List<DishViewModel> _dishes = [];
 
     protected override async Task OnInitializedAsync()
     {
-        _availableIngredients = (await ingredientQueries.GetIngredientsAsync())
+        _ingredients = (await ingredientQueries.GetIngredientsAsync())
             .Select(dto => dto.ToViewModel())
             .ToList();
 
@@ -236,7 +306,8 @@
     private enum MenuSection
     {
         Dishes,
-        Ingredients
+        Ingredients,
+        Categories
     }
 
     private MenuSection _currentSection = MenuSection.Dishes;
@@ -246,6 +317,9 @@
         _currentSection = section;
     }
 
+    /***********************************************************/
+    /* DISHES                                                  */
+    /***********************************************************/
     private enum DishFilter
     {
         All,
@@ -285,160 +359,6 @@
             : "filter-button";
     }
 
-    /***********************************************************/
-    /* INGREDIENTS                                             */
-    /***********************************************************/
-    private IngredientFormViewModel _ingredientFormViewModel = new();    
-    private bool _isIngredientDrawerOpen;
-    private string? _ingredientFormError;
-    private string? _ingredientDeleteError;
-
-    private void OpenIngredientDrawer()
-    {
-        _ingredientFormViewModel = new IngredientFormViewModel();
-        _ingredientFormError = null;
-        _isIngredientDrawerOpen = true;
-    }
-
-    private void OpenEditIngredientDrawer(IngredientViewModel ingredient)
-    {
-        _ingredientFormViewModel = new IngredientFormViewModel
-        {
-            IngredientId = ingredient.IngredientId,
-            IngredientName = ingredient.IngredientName
-        };
-
-        _ingredientFormError = null;
-        _isIngredientDrawerOpen = true;
-    }
-
-    private void CloseIngredientDrawer()
-    {
-        _isIngredientDrawerOpen = false;
-    }
-
-    private async Task SaveIngredientAsync()
-    {
-        var ingredientName = _ingredientFormViewModel.IngredientName.Trim();
-
-        if (string.IsNullOrWhiteSpace(ingredientName))
-        {
-            _ingredientFormError = "Inserisci il nome dell'ingrediente.";
-            return;
-        }
-
-        var alreadyExists = _availableIngredients.Any(i =>
-            i.IngredientId != _ingredientFormViewModel.IngredientId &&
-            string.Equals(
-                i.IngredientName,
-                ingredientName,
-                StringComparison.OrdinalIgnoreCase));
-
-        if (alreadyExists)
-        {
-            _ingredientFormError = "Esiste già un ingrediente con questo nome.";
-            return;
-        }
-
-        try
-        {
-            if (_ingredientFormViewModel.IngredientId.HasValue)
-            {
-                // Modifica di un ingrediente esistente
-                var index = _availableIngredients.FindIndex(
-                    i => i.IngredientId == _ingredientFormViewModel.IngredientId.Value);
-
-                if (index < 0)
-                {
-                    _ingredientFormError = "Ingrediente non trovato.";
-                    return;
-                }
-
-                var request = _ingredientFormViewModel.ToUpdateRequest();
-                var updateIngredient = await ingredientApplicationService.UpdateAsync(request);
-                var viewModel = updateIngredient.ToViewModel();
-                _availableIngredients[index] = viewModel;
-            }
-            else
-            {
-                // Inserimento di un nuovo ingrediente
-                var request = _ingredientFormViewModel.ToCreateRequest();
-                var createIngredient = await ingredientApplicationService.CreateAsync(request);
-                var viewModel = createIngredient.ToViewModel();
-                _availableIngredients.Add(viewModel);
-            }
-
-            CloseIngredientDrawer();
-        }
-        catch (InvalidOperationException ex)
-        {
-            _ingredientFormError = ex.Message;
-        }
-        catch (Exception ex)
-        {
-            _ingredientFormError = "Si è verificato un errore durante il salvataggio dell'ingrediente.";
-
-            Logger.LogError(
-                ex,
-                "Errore durante il salvataggio dell'ingrediente {ingredientName}",
-                ingredientName);
-        }
-    }
-
-    private async Task DeleteIngredientAsync(IngredientViewModel ingredient)
-    {
-        // Verifica se l'ingrediente è utilizzato da uno o più piatti.
-        var associatedDishes = _dishes
-            .Where(d => d.Ingredients.Contains(ingredient.IngredientId))
-            .ToList();
-
-        if (associatedDishes.Count > 0)
-        {
-            _ingredientDeleteError =
-                $"Impossibile eliminare '{ingredient.IngredientName}': " +
-                $"è utilizzato da {associatedDishes.Count} " +
-                (associatedDishes.Count == 1 ? "piatto." : "piatti.");
-
-            return;
-        }
-
-        // Richiede conferma prima di eliminare.
-        var confirmed = await JS.InvokeAsync<bool>(
-            "confirm",
-            $"Vuoi davvero eliminare l'ingrediente '{ingredient.IngredientName}'?");
-
-        if (!confirmed)
-        {
-            return;
-        }
-
-        try
-        {
-            await ingredientApplicationService.DeleteAsync(ingredient.IngredientId);
-
-            _availableIngredients.RemoveAll(
-                i => i.IngredientId == ingredient.IngredientId);
-
-            _ingredientDeleteError = null;
-        }
-        catch (InvalidOperationException ex)
-        {
-            _ingredientDeleteError = ex.Message;
-        }
-        catch (Exception ex)
-        {
-            _ingredientDeleteError = "Si è verificato un errore durante l'eliminazione dell'ingrediente.";
-
-            Logger.LogError(
-                ex,
-                "Errore durante l'eliminazione dell'ingrediente {IngredientId}",
-                ingredient.IngredientId);
-        }
-    }
-
-    /***********************************************************/
-    /* DISHES                                                  */
-    /***********************************************************/
     private DishFormViewModel _dishFormViewModel = new();
     private bool _isDishDrawerOpen;
     private string? _dishformError;
@@ -543,6 +463,306 @@
                 ex,
                 "Errore durante il salvataggio del piatto {DishName}",
                 _dishFormViewModel.DishName);
+        }
+    }
+
+    /***********************************************************/
+    /* INGREDIENTS                                             */
+    /***********************************************************/
+    private IngredientFormViewModel _ingredientFormViewModel = new();    
+    private bool _isIngredientDrawerOpen;
+    private string? _ingredientFormError;
+    private string? _ingredientDeleteError;
+
+    private void OpenIngredientDrawer()
+    {
+        _ingredientFormViewModel = new();
+        _ingredientFormError = null;
+        _isIngredientDrawerOpen = true;
+    }
+
+    private void OpenEditIngredientDrawer(IngredientViewModel ingredient)
+    {
+        _ingredientFormViewModel = new IngredientFormViewModel
+        {
+            IngredientId = ingredient.IngredientId,
+            IngredientName = ingredient.IngredientName
+        };
+
+        _ingredientFormError = null;
+        _isIngredientDrawerOpen = true;
+    }
+
+    private void CloseIngredientDrawer()
+    {
+        _isIngredientDrawerOpen = false;
+    }
+
+    private async Task SaveIngredientAsync()
+    {
+        var ingredientName = _ingredientFormViewModel.IngredientName.Trim();
+
+        if (string.IsNullOrWhiteSpace(ingredientName))
+        {
+            _ingredientFormError = "Inserisci il nome dell'ingrediente.";
+            return;
+        }
+
+        var alreadyExists = _ingredients.Any(i =>
+            i.IngredientId != _ingredientFormViewModel.IngredientId &&
+            string.Equals(
+                i.IngredientName,
+                ingredientName,
+                StringComparison.OrdinalIgnoreCase));
+
+        if (alreadyExists)
+        {
+            _ingredientFormError = "Esiste già un ingrediente con questo nome.";
+            return;
+        }
+
+        try
+        {
+            if (_ingredientFormViewModel.IngredientId.HasValue)
+            {
+                // Modifica di un ingrediente esistente
+                var index = _ingredients.FindIndex(
+                    i => i.IngredientId == _ingredientFormViewModel.IngredientId.Value);
+
+                if (index < 0)
+                {
+                    _ingredientFormError = "Ingrediente non trovato.";
+                    return;
+                }
+
+                var request = _ingredientFormViewModel.ToUpdateRequest();
+                var updateIngredient = await ingredientApplicationService.UpdateAsync(request);
+                var viewModel = updateIngredient.ToViewModel();
+                _ingredients[index] = viewModel;
+            }
+            else
+            {
+                // Inserimento di un nuovo ingrediente
+                var request = _ingredientFormViewModel.ToCreateRequest();
+                var createIngredient = await ingredientApplicationService.CreateAsync(request);
+                var viewModel = createIngredient.ToViewModel();
+                _ingredients.Add(viewModel);
+            }
+
+            CloseIngredientDrawer();
+        }
+        catch (InvalidOperationException ex)
+        {
+            _ingredientFormError = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            _ingredientFormError = "Si è verificato un errore durante il salvataggio dell'ingrediente.";
+
+            Logger.LogError(
+                ex,
+                "Errore durante il salvataggio dell'ingrediente {ingredientName}",
+                ingredientName);
+        }
+    }
+
+    private async Task DeleteIngredientAsync(IngredientViewModel ingredient)
+    {
+        // Verifica se l'ingrediente è utilizzato da uno o più piatti.
+        var associatedDishes = _dishes
+            .Where(d => d.Ingredients.Contains(ingredient.IngredientId))
+            .ToList();
+
+        if (associatedDishes.Count > 0)
+        {
+            _ingredientDeleteError =
+                $"Impossibile eliminare '{ingredient.IngredientName}': " +
+                $"è utilizzato da {associatedDishes.Count} " +
+                (associatedDishes.Count == 1 ? "piatto." : "piatti.");
+
+            return;
+        }
+
+        // Richiede conferma prima di eliminare.
+        var confirmed = await JS.InvokeAsync<bool>(
+            "confirm",
+            $"Vuoi davvero eliminare l'ingrediente '{ingredient.IngredientName}'?");
+
+        if (!confirmed)
+        {
+            return;
+        }
+
+        try
+        {
+            await ingredientApplicationService.DeleteAsync(ingredient.IngredientId);
+
+            _ingredients.RemoveAll(
+                i => i.IngredientId == ingredient.IngredientId);
+
+            _ingredientDeleteError = null;
+        }
+        catch (InvalidOperationException ex)
+        {
+            _ingredientDeleteError = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            _ingredientDeleteError = "Si è verificato un errore durante l'eliminazione dell'ingrediente.";
+
+            Logger.LogError(
+                ex,
+                "Errore durante l'eliminazione dell'ingrediente {IngredientId}",
+                ingredient.IngredientId);
+        }
+    }
+
+    /***********************************************************/
+    /* CATEGORIES                                              */
+    /***********************************************************/
+    private CategoryFormViewModel _categoryFormViewModel = new();
+    private bool _isCategoryDrawerOpen;
+    private string? _categoryFormError;
+    private string? _categoryDeleteError;
+
+    private int GetDishCount(int categoryId)
+    {
+        return _dishes.Count(d => d.CategoryId == categoryId);
+    }
+
+    private void OpenCategoryDrawer()
+    {
+        _categoryFormViewModel = new();
+        _categoryFormError = null;
+        _isCategoryDrawerOpen = true;
+    }
+
+    private void OpenEditCategoryDrawer(CategoryViewModel category)
+    {
+        _categoryFormViewModel = new CategoryFormViewModel
+        {
+            CategoryId = category.CategoryId,
+            CategoryName = category.CategoryName,
+            CategoryIcon = category.CategoryIcon
+        };
+
+        _categoryFormError = null;
+        _isCategoryDrawerOpen = true;
+    }
+
+    private void CloseCategoryDrawer()
+    {
+        _isCategoryDrawerOpen = false;
+    }
+
+    private async Task SaveCategoryAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_categoryFormViewModel.CategoryName))
+        {
+            _categoryFormError = "Inserisci il nome della categoria.";
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_categoryFormViewModel.CategoryIcon))
+        {
+            _categoryFormError = "Seleziona un'icona.";
+            return;
+        }
+
+        try
+        {
+            if (_categoryFormViewModel.CategoryId.HasValue)
+            {
+                // Modifica una categoria esistente
+                var index = _categories.FindIndex(
+                    c => c.CategoryId == _categoryFormViewModel.CategoryId.Value);
+
+                if (index < 0)
+                {
+                    _categoryFormError = "La categoria da modificare non è stata trovata.";
+                }
+
+                var request = _categoryFormViewModel.ToUpdateRequest();
+                var updateCategory = await categoryApplicationService.UpdateAsync(request);
+                var viewModel = updateCategory.ToViewModel();
+                _categories[index] = viewModel;
+            }
+            else
+            {
+                // Inserimento di una nuova categoria
+                var request = _categoryFormViewModel.ToCreateRequest();
+                var createCategory = await categoryApplicationService.CreateAsync(request);
+                var viewModel = createCategory.ToViewModel();
+                _categories.Add(viewModel);
+            }
+
+            CloseCategoryDrawer();
+        }
+        catch (InvalidOperationException ex)
+        {
+            _categoryFormError = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            _categoryFormError = "Si è verificato un errore durante il salvataggio.";
+
+            Logger.LogError(
+                ex,
+                "Errore durante il salvataggio della categoria {CategoryName}",
+                _categoryFormViewModel.CategoryName);
+        }
+
+        // TODO...
+        await Task.CompletedTask;
+    }
+
+    private async Task DeleteCategoryAsync(CategoryViewModel category)
+    {
+        var associatedDishes = _dishes
+            .Where(d => d.CategoryId == category.CategoryId)
+            .ToList();
+
+        if (associatedDishes.Count > 0)
+        {
+            _categoryDeleteError = 
+                $"Impossibile eliminare '{category.CategoryName}': " +
+                $"è utilizzata da {associatedDishes.Count} " +
+                (associatedDishes.Count == 1 ? "piatto." : "piatti.");
+
+            return;
+        }
+
+        // Richiede conferma prima di eliminare.
+        var confirmed = await JS.InvokeAsync<bool>(
+            "confirm",
+            $"Vuoi davvero eliminare la categoria '{category.CategoryName}'?");
+
+        if (!confirmed)
+        {
+            return;
+        }
+
+        try
+        {
+            await categoryApplicationService.DeleteAsync(category.CategoryId);
+
+            _categories.RemoveAll(
+                c => c.CategoryId == category.CategoryId);
+
+            _categoryDeleteError = null;
+        }
+        catch (InvalidOperationException ex)
+        {
+            _categoryDeleteError = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            _categoryDeleteError = "Si è verificato un errore durante l'elimninazione della categoria";
+
+            Logger.LogError(
+                ex,
+                "Errore durante l'eliminazione della categoria {CategoryName}",
+                category.CategoryName);
         }
     }
 }
