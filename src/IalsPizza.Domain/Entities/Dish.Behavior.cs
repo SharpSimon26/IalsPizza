@@ -111,12 +111,8 @@ public partial class Dish
 
     public void RemoveIngredient(int ingredientId)
     {
-        var ingredient = _ingredients.FirstOrDefault(i => i.IngredientId == ingredientId);
-
-        if (ingredient is null)
-        {
-            throw new InvalidOperationException("Ingrediente non presente in questo piatto.");
-        }
+        var ingredient = _ingredients.FirstOrDefault(i => i.IngredientId == ingredientId)
+            ?? throw new InvalidOperationException("Ingrediente non presente in questo piatto.");
 
         _ingredients.Remove(ingredient);
 

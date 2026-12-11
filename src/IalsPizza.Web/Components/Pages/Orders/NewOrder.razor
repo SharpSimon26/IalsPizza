@@ -9,6 +9,7 @@
 @using IalsPizza.Web.ViewModels
 
 @inject NavigationManager NavManager
+@inject ILogger<NewOrder> Logger
 @inject ITableQueries tableQueries
 @inject IDishQueries dishQueries
 @inject ICategoryQueries categoryQueries
@@ -18,151 +19,182 @@
 
 <div class="new-order-page">
 
-    <div class="new-order-heading">
-        <div>
-            <h1>Nuovo ordine</h1>
-            <p>Seleziona i prodotti da aggiungere all'ordine.</p>
+    @if (_isLoading)
+    {
+        <div class="new-order-loading">
+            <span>Caricamento...</span>
         </div>
-
-        @if (_table is not null)
-        {
-            <div class="new-order-table">
-                <i class="bi bi-grid"></i>
-                <span>@_table.TableCode</span>
-                <span class="table-status status-free">Libero</span>
-            </div>
-        }
-    </div>
-
-    @if (_table is null)
+    }
+    else if (_loadError is not null)
     {
         <div class="new-order-error">
             <i class="bi bi-exclamation-circle"></i>
-            <strong>Tavolo non trovato</strong>
-            <span>Il tavolo selezionato non esiste o non è disponibile.</span>
+            <strong>Impossibile caricare i dati</strong>
+            <span>@_loadError</span>
         </div>
     }
     else
     {
-        <div class="new-order-layout">
+        <div class="new-order-heading">
+            <div>
+                <h1>Nuovo ordine</h1>
+                <p>Seleziona i prodotti da aggiungere all'ordine.</p>
+            </div>
 
-            <section class="new-order-menu">
-
-                <div class="new-order-section-heading">
-                    <div>
-                        <h2>Menu</h2>
-                        <span>Seleziona i piatti da ordinare.</span>
-                    </div>
+            @if (_table is not null)
+            {
+                <div class="new-order-table">
+                    <i class="bi bi-grid"></i>
+                    <span>@_table.TableCode</span>
+                    <span class="table-status status-free">Libero</span>
                 </div>
+            }
+        </div>
 
-                <div class="new-order-categories">
+        @if (_table is null)
+        {
+            <div class="new-order-error">
+                <i class="bi bi-exclamation-circle"></i>
+                <strong>Tavolo non trovato</strong>
+                <span>Il tavolo selezionato non esiste o non è disponibile.</span>
+            </div>
+        }
+        else
+        {
+            <div class="new-order-layout">
 
-                    <button type="button"
-                            class="@GetCategoryClass(null)"
-                            @onclick="() => SelectCategory(null)">
-                        Tutti
-                    </button>
+                <section class="new-order-menu">
 
-                    @foreach (var category in _categories)
-                    {
+                    <div class="new-order-section-heading">
+                        <div>
+                            <h2>Menu</h2>
+                            <span>Seleziona i piatti da ordinare.</span>
+                        </div>
+                    </div>
+
+                    <div class="new-order-categories">
+
                         <button type="button"
-                                class="@GetCategoryClass(category.CategoryId)"
-                                @onclick="() => SelectCategory(category.CategoryId)">
-                            <i class="bi @category.CategoryIcon"></i>
-                            @category.CategoryName
+                                class="@GetCategoryClass(null)"
+                                @onclick="() => SelectCategory(null)">
+                            Tutti
                         </button>
-                    }
 
-                </div>
-
-                <div class="new-order-dishes">
-
-                    @foreach (var dish in FilteredDishes)
-                    {
-                        <OrderDishCard Model="@dish"
-                                       Categories="@_categories"
-                                       OnAdd="AddDish" />
-                    }
-
-                </div>
-
-                @if (!FilteredDishes.Any())
-                {
-                    <div class="new-order-empty">
-                        <i class="bi bi-inbox"></i>
-                        <strong>Nessun piatto disponibile</strong>
-                        <span>Non ci sono prodotti in questa categoria.</span>
-                    </div>
-                }
-
-            </section>
-
-            <aside class="new-order-summary">
-
-                <div class="new-order-section-heading">
-                    <div>
-                        <h2>Riepilogo ordine</h2>
-                        <span>@_orderLines.Count prodotti selezionati.</span>
-                    </div>
-                </div>
-
-                @if (_orderLines.Count > 0)
-                {
-                    <div class="new-order-lines">
-
-                        @foreach (var line in _orderLines)
+                        @foreach (var category in _categories)
                         {
-                            <div class="new-order-line" @key="line.OrderLineId">
-
-                                <div>
-                                    <strong>@line.DishName</strong>
-                                    <span>
-                                        @line.UnitPrice.ToString("C2",
-                                            System.Globalization.CultureInfo.GetCultureInfo("it-IT"))
-                                    </span>
-                                </div>
-
-                                <button type="button"
-                                        title="Rimuovi prodotto"
-                                        aria-label="@($"Rimuovi {line.DishName}")"
-                                        @onclick="() => RemoveOrderLine(line.OrderLineId)">
-                                    <i class="bi bi-trash"></i>
-                                </button>
-
-                            </div>
+                            <button type="button"
+                                    class="@GetCategoryClass(category.CategoryId)"
+                                    @onclick="() => SelectCategory(category.CategoryId)">
+                                <i class="bi @category.CategoryIcon"></i>
+                                @category.CategoryName
+                            </button>
                         }
 
                     </div>
 
-                    <div class="new-order-total">
-                        <span>Totale</span>
-                        <strong>@OrderTotal.ToString("C2",
-                            System.Globalization.CultureInfo.GetCultureInfo("it-IT"))</strong>
+                    <div class="new-order-dishes">
+
+                        @foreach (var dish in FilteredDishes)
+                        {
+                            <OrderDishCard Model="@dish"
+                                        Categories="@_categories"
+                                        OnAdd="AddDish" />
+                        }
+
                     </div>
 
-                    <button type="button"
-                            class="confirm-order-button"
-                            aria-label="Conferma ordine"
-                            disabled="@(_orderLines.Count == 0)"
-                            @onclick="() => SaveOrderAsync()">
-                        <i class="bi bi-check-lg"></i>
-                        Conferma ordine
-                    </button>
-                }
-                else
-                {
-                    <div class="new-order-summary-empty">
-                        <i class="bi bi-basket"></i>
-                        <strong>Nessun prodotto aggiunto</strong>
-                        <span>Seleziona un piatto dal menu per iniziare.</span>
+                    @if (!FilteredDishes.Any())
+                    {
+                        <div class="new-order-empty">
+                            <i class="bi bi-inbox"></i>
+                            <strong>Nessun piatto disponibile</strong>
+                            <span>Non ci sono prodotti in questa categoria.</span>
+                        </div>
+                    }
+
+                </section>
+
+                <aside class="new-order-summary">
+
+                    <div class="new-order-section-heading">
+                        <div>
+                            <h2>Riepilogo ordine</h2>
+                            <span>@_orderLines.Count prodotti selezionati.</span>
+                        </div>
                     </div>
-                }
 
-            </aside>
+                    @if (_orderSaveError is not null)
+                    {
+                        <div class="new-order-save-error">
+                            <i class="bi bi-exclamation-circle"></i>
+                            <span>@_orderSaveError</span>
+                        </div>
+                    }                    
 
-        </div>
+                    @if (_orderLines.Count > 0)
+                    {
+                        <div class="new-order-lines">
+
+                            @foreach (var line in _orderLines)
+                            {
+                                <div class="new-order-line" @key="line.OrderLineId">
+
+                                    <div>
+                                        <strong>@line.DishName</strong>
+                                        <span>
+                                            @line.UnitPrice.ToString("C2",
+                                                System.Globalization.CultureInfo.GetCultureInfo("it-IT"))
+                                        </span>
+                                    </div>
+
+                                    <button type="button"
+                                            title="Rimuovi prodotto"
+                                            aria-label="@($"Rimuovi {line.DishName}")"
+                                            @onclick="() => RemoveOrderLine(line.OrderLineId)">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+
+                                </div>
+                            }
+
+                        </div>
+
+                        <div class="new-order-total">
+                            <span>Totale</span>
+                            <strong>@OrderTotal.ToString("C2",
+                                System.Globalization.CultureInfo.GetCultureInfo("it-IT"))</strong>
+                        </div>
+
+
+                        <button type="button"
+                                class="confirm-order-button"
+                                disabled="@(_orderLines.Count == 0 || _isSaving)"
+                                @onclick="SaveOrderAsync">
+                            @if (_isSaving)
+                            {
+                                <span>Salvataggio...</span>
+                            }
+                            else
+                            {
+                                <i class="bi bi-check-lg"></i>
+                                <span>Conferma ordine</span>
+                            }
+                        </button>
+                    }
+                    else
+                    {
+                        <div class="new-order-summary-empty">
+                            <i class="bi bi-basket"></i>
+                            <strong>Nessun prodotto aggiunto</strong>
+                            <span>Seleziona un piatto dal menu per iniziare.</span>
+                        </div>
+                    }
+
+                </aside>
+
+            </div>
+        }       
     }
-
 </div>
 
 @code {
@@ -175,7 +207,11 @@
 
     private int _nextOrderLineId = 1;
 
-    private string? _orderSaveError = null;
+    private bool _isLoading = true;
+    private bool _isSaving;
+
+    private string? _loadError;
+    private string? _orderSaveError;
 
     private readonly List<OrderLineViewModel> _orderLines = [];
 
@@ -190,16 +226,29 @@
 
     protected override async Task OnInitializedAsync()
     {
-        _tables = (await tableQueries.GetTablesAsync())
-            .Select(dto => dto.ToViewModel())
-            .ToList();
+        try
+        {
+            _tables = (await tableQueries.GetTablesAsync())
+                .Select(dto => dto.ToViewModel())
+                .ToList();
 
-        _categories = (await categoryQueries.GetCategoriesWithDishCountAsync())
-            .Where(dto => dto.DishCount > 0)
-            .ToList();
+            _categories = (await categoryQueries.GetCategoriesWithDishCountAsync())
+                .Where(dto => dto.DishCount > 0)
+                .ToList();
 
-        _dishes = (await dishQueries.GetDishesAsync())
-            .ToList();
+            _dishes = (await dishQueries.GetDishesAsync())
+                .ToList();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Errore durante il caricamento dei dati per un nuovo ordine.");
+
+            _loadError = "Si è verificato un errore durante il caricamento. Riprova.";
+        }
+        finally
+        {
+            _isLoading = false;
+        }
     }
 
     private IEnumerable<DishDto> FilteredDishes =>
@@ -233,6 +282,8 @@
 
     private void AddDish(DishDto dish)
     {
+        _orderSaveError = null;
+
         var orderLine = new OrderLineViewModel(
             OrderLineId: _nextOrderLineId++,
             DishId: dish.DishId,
@@ -255,18 +306,44 @@
             return;
         }
 
+        _orderSaveError = null;
+
         _orderLines.Remove(line);
     }
 
     private async Task SaveOrderAsync()
     {
-        if (_table == null)
+        if (_isSaving || _orderLines.Count == 0)
         {
-            _orderSaveError = "Tavolo non trovato";
+            return;
         }
 
-        await orderApplicationService.Create(_table.TableCode, _orderLines);
+        if (_table is null)
+        {
+            _orderSaveError = "Il tavolo selezionato non è disponibile.";
+            return;
+        }
 
-        NavManager.NavigateTo("/orders");
+        _orderSaveError = null;
+
+        _isSaving = true;
+
+        try
+        {
+            // TODO: chiamare OrderApplicationService
+            // passando la richiesta di creazione dell'ordine.
+
+            await Task.CompletedTask;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Errore durante il salvataggio del nuovo ordine.");
+
+            _orderSaveError = "Non è stato possibile salvare l'ordine.";
+        }
+        finally
+        {
+            _isSaving = false;
+        }
     }
 }

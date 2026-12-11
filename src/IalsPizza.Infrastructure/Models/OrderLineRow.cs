@@ -9,4 +9,4 @@ internal sealed record OrderLineRow(
     int Quantity,
     decimal UnitPrice,
     string? OrderLineNotes,
-    DateTime OrderLIneDate);
+    DateTime OrderLineDate);

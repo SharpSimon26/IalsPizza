@@ -317,6 +317,25 @@
     font-size: .85rem;
 }
 
+.new-order-loading {
+    padding: 40px;
+    color: var(--app-muted);
+    text-align: center;
+}
+
+.new-order-save-error {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    margin-bottom: 16px;
+    padding: 12px;
+    background: rgba(220, 53, 69, .08);
+    border: 1px solid rgba(220, 53, 69, .25);
+    border-radius: 8px;
+    color: #dc3545;
+    font-size: .8rem;
+}
+
 /* ==============================
    ORDINA
    ============================== */

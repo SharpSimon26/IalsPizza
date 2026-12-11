@@ -57,7 +57,7 @@ public class DishRepository : AbstractRepository, IDishRepository
 
         var ingredients = await multi.ReadAsync<DishIngredientRow>();
 
-        return Dish.Rehydrate(
+        var dish = Dish.Rehydrate(
             dishData.DishId,
             dishData.CategoryId,
             dishData.DishName,
@@ -70,6 +70,8 @@ public class DishRepository : AbstractRepository, IDishRepository
                     i.IngredientId,
                     i.DisplayOrder))
         );
+
+        return dish;
     }
 
     public async Task<bool> ExistsByNameAsync(string dishName, int? excludeId = null, CancellationToken cancellationToken = default)

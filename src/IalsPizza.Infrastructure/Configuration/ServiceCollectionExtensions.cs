@@ -30,6 +30,9 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IOrderQueries, OrderQueries>();
         services.AddScoped<IOrderRepository, OrderRepository>();
 
+        // OrderLine Status
+        services.AddScoped<IOrderLineStatusRepository, OrderLineStatusRepository>();
+
         // Tables
         services.AddScoped<ITableQueries, TableQueries>();
         services.AddScoped<ITableRepository, TableRepository>();
