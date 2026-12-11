@@ -1,5 +1,11 @@
 @page "/orders/{OrderId:int}"
+
+@using IalsPizza.Application.Interfaces.Queries
+@using IalsPizza.Web.Mappings
 @using IalsPizza.Web.ViewModels
+
+@inject NavigationManager NavManager
+@inject IOrderQueries orderQueries
 
 <PageTitle>IAL's Pizza | Ordine #@OrderId</PageTitle>
 
@@ -26,19 +32,19 @@
 
         <div class="detail-table-info">
             <i class="bi bi-grid"></i>
-            <span>Tavolo 4</span>
+            <span>Tavolo @_order.TableId</span>
         </div>
     </div>
 
     <div class="detail-meta">
         <div>
             <i class="bi bi-calendar3"></i>
-            <span>29 novembre 2026</span>
+            <span>@_order.OrderDate.ToString("dd MMMM yyyy")</span>
         </div>
 
         <div>
             <i class="bi bi-clock"></i>
-            <span>Aperto alle 20:32</span>
+            <span>Aperto alle @_order.OrderDate.ToString("HH:mm")</span>
         </div>
 
         <div>
@@ -206,19 +212,38 @@
     [Parameter]
     public int OrderId { get; set; }
 
-    private readonly List<OrderLineViewModel> _lines =
-    [
-        new(1, 1, "Margherita", 2, 7.50m, null, LineStatus.Served),
-        new(2, 2, "Diavola", 1, 9.00m, "Ben cotta", LineStatus.Preparing),
-        new(3, 3, "Coca Cola", 1, 3.00m, null, LineStatus.Ready),
-        new(4, 4, "Patatine fritte", 1, 4.00m, "Senza sale", LineStatus.Cancelled)
-    ];
+    private OrderDetailViewModel _order { get; set; } = new();
 
-    private readonly List<PaymentViewModel> _payments =
-    [
-        new("Contanti", 10.00m, "20:55", "bi-cash"),
-        new("Carta di credito", 5.00m, "21:10", "bi-credit-card")
-    ];
+    private List<OrderLineViewModel> _lines => _order.OrderLines;
+
+    private List<PaymentViewModel> _payments = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var order = await orderQueries.GetOrderDetailsAsync(OrderId);
+
+        if (order is null)
+        {
+            NavManager.NavigateTo("/orders");
+            return;
+        }
+
+        _order = new OrderDetailViewModel()
+        {
+            OrderId = order.OrderId,
+            TableId = order.TableId,
+            OrderDate = order.OrderDate,
+            ClosedAt = order.ClosedAt,
+            OrderLines = order.OrderLines
+                              .Select(o => o.ToViewModel())
+                              .ToList()
+        };
+
+        _payments.AddRange(
+            new("Contanti", 10.00m, "20:55", "bi-cash"),
+            new("Carta di credito", 5.00m, "21:10", "bi-credit-card")
+        );
+    }
 
     private decimal OrderTotal =>
         _lines

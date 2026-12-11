@@ -17,6 +17,7 @@ public class OrderQueries : AbstractRepository, IOrderQueries
     {
         using IDbConnection conn = await CreateConnectionAsync(cancellationToken);
 
+        // TODO: implementare un sistema di filtraggio o paginazione
         const string sql = """
             select
                 o.OrderID,
@@ -57,8 +58,72 @@ public class OrderQueries : AbstractRepository, IOrderQueries
             .ToList();
     }
 
-    public async Task<OrderDetailDto?> GetOrderDetailsAsync(CancellationToken cancellationToken)
+    public async Task<OrderDetailDto?> GetOrderDetailsAsync(int orderId, CancellationToken cancellationToken)
     {
-        throw new NotImplementedException();
+        using IDbConnection conn = await CreateConnectionAsync(cancellationToken);
+
+        const string sql = """
+            select
+                o.OrderID,
+                o.TableID,
+                t.TableCode,
+                o.OrderDate,
+                o.ClosedAt
+            from Orders o
+            inner join 
+                Tables t
+                on t.TableID = o.TableID;
+
+            select
+                ol.OrderLineID,
+                ol.OrderLineStatusID,
+                ols.OrderLineStatusName,
+                ol.DishID,
+                ol.DishName,
+                ol.Quantity,
+                ol.UnitPrice,
+                ol.OrderLineNotes,
+                ol.OrderLineDate
+            from OrderLines ol
+            inner join
+                OrderLineStatuses ols
+                on ols.OrderLineStatusID = ol.OrderLineStatusID
+            where ol.OrderID = @orderId;
+            """;
+
+        using var results = await conn.QueryMultipleAsync(
+            new CommandDefinition(
+                sql,
+                new { orderId },
+                cancellationToken: cancellationToken));
+
+        var orderData = await results.ReadSingleOrDefaultAsync<OrderDetailRow>();
+
+        if (orderData is null)
+        {
+            return null;
+        }
+
+        var orderLineData = (await results.ReadAsync<OrderDetailLineRow>())
+            .AsList();
+
+        var dto = new OrderDetailDto(
+                OrderId: orderData.OrderId,
+                TableId: orderData.TableId,
+                TableCode: orderData.TableCode,
+                OrderDate: orderData.OrderDate,
+                ClosedAt: orderData.ClosedAt,
+                OrderLines: orderLineData.Select(x => new OrderLineDto(
+                    OrderLineId: x.OrderLineId,
+                    OrderLineStatusId: x.OrderLineStatusId,
+                    DishId: x.DishId,
+                    DishName: x.DishName,
+                    Quantity: x.Quantity,
+                    UnitPrice: x.UnitPrice,
+                    OrderLineNotes: x.OrderLineNotes,
+                    OrderLineDate: x.OrderLineDate
+                )).ToList());
+
+        return dto;
     }
 }

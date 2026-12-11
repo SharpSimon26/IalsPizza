@@ -10,6 +10,7 @@ public static class OrderMappingExtensions
         return new OrderDetailDto(
             OrderId: order.OrderID,
             TableId: order.TableID,
+            TableCode: order.TableID.ToString(),
             OrderDate: order.OrderDate,
             ClosedAt: order.ClosedAt,
             OrderLines: order.OrderLines
