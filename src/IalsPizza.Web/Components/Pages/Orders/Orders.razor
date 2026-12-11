@@ -1,7 +1,11 @@
 ﻿@page "/orders"
 
+@using IalsPizza.Application.Interfaces.Queries
 @using IalsPizza.Web.Components.Pages.Orders.Components
+@using IalsPizza.Web.Mappings
 @using IalsPizza.Web.ViewModels
+
+@inject IOrderQueries orderQueries
 
 <PageTitle>IAL's Pizza | Ordini</PageTitle>
 
@@ -133,6 +137,16 @@
 
     protected override async Task OnInitializedAsync()
     {
+        _orders = (await orderQueries.GetOrdersAsync())
+                                    .Select(dto => new OrderViewModel(
+                                        OrderId: dto.OrderId,
+                                        TableCode: "Tavolinetto", // Manca nel dto
+                                        DishCount: dto.OrderLines.Count(),
+                                        OpenedAt: dto.OrderDate,
+                                        Status: OrderStatus.Pending // Manca nel dto
+                                    ))
+                                    .ToList();
+       /*
         _orders =
         [
             new(110, "Tavolo 10", 3, DateTime.Today.AddHours(21).AddMinutes(2), OrderStatus.Pending),
@@ -144,8 +158,8 @@
             new(102, "Tavolo 2", 3, DateTime.Today.AddHours(20).AddMinutes(15), OrderStatus.Ready),
             new(101, "Tavolo 1", 2, DateTime.Today.AddHours(20).AddMinutes(2), OrderStatus.Preparing)
         ];
+        */
     }
-
 
     private IEnumerable<OrderViewModel> FilteredOrders =>
         _currentFilter switch
