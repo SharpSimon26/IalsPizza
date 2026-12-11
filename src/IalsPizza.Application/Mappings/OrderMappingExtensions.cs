@@ -5,9 +5,9 @@ namespace IalsPizza.Application.Mappings;
 
 public static class OrderMappingExtensions
 {
-    public static OrderDto ToDto(this Order order)
+    public static OrderDetailDto ToDto(this Order order)
     {
-        return new OrderDto(
+        return new OrderDetailDto(
             OrderId: order.OrderID,
             TableId: order.TableID,
             OrderDate: order.OrderDate,

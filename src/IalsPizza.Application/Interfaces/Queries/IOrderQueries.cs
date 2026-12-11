@@ -4,6 +4,6 @@ namespace IalsPizza.Application.Interfaces.Queries;
 
 public interface IOrderQueries
 {
-    Task<IReadOnlyList<OrderDto>> GetOrdersAsync(CancellationToken cancellationToken = default);
-    Task<IReadOnlyList<OrderWithStatusDto>> GetOrdersWithStatusAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<OrderSummaryDto>> GetOrdersSummaryAsync(CancellationToken cancellationToken = default);
+    Task<OrderDetailDto?> GetOrderDetailsAsync(CancellationToken cancellationToken = default);
 }

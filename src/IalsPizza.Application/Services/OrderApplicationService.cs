@@ -21,7 +21,7 @@ public class OrderApplicationService : IOrderApplicationService
         _orderLineStatusRepository = orderLineStatusRepository;
     }
 
-    public async Task<OrderDto?> GetByIdAsync(int orderId, CancellationToken cancellationToken = default)
+    public async Task<OrderDetailDto?> GetByIdAsync(int orderId, CancellationToken cancellationToken = default)
     {
         var order = await _orderRepository.GetByIdAsync(orderId, cancellationToken);
 
@@ -33,7 +33,7 @@ public class OrderApplicationService : IOrderApplicationService
         return order.ToDto();
     }
 
-    public async Task<OrderDto> CreateAsync(CreateOrderRequest request, CancellationToken cancellationToken = default)
+    public async Task<OrderDetailDto> CreateAsync(CreateOrderRequest request, CancellationToken cancellationToken = default)
     {
         var table = await _tableRepository.GetByIdAsync(request.TableId, cancellationToken)
             ?? throw new InvalidOperationException($"Il tavolo con id '{request.TableId}' non esiste.");
@@ -83,7 +83,7 @@ public class OrderApplicationService : IOrderApplicationService
         return order.ToDto();
     }
 
-    public async Task<OrderDto> UpdateAsync(UpdateOrderRequest request, CancellationToken cancellationToken = default)
+    public async Task<OrderDetailDto> UpdateAsync(UpdateOrderRequest request, CancellationToken cancellationToken = default)
     {
         throw new NotImplementedException();
     }
