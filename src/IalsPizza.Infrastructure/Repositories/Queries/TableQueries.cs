@@ -2,7 +2,6 @@
 using IalsPizza.Application.DTOs.Table;
 using IalsPizza.Application.Interfaces.Queries;
 using IalsPizza.Infrastructure.Database;
-using IalsPizza.Infrastructure.Models;
 using System.Data;
 
 namespace IalsPizza.Infrastructure.Repositories.Queries;
