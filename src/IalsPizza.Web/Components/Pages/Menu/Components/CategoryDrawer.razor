@@ -24,32 +24,37 @@
                 </button>
             </div>
 
-            <form class="dish-form"
-                  @onsubmit="OnSave"
-                  @onsubmit:preventDefault>
+            <EditForm class="drawer-form" Model="Model" OnValidSubmit="OnSave">
+
+                <DataAnnotationsValidator />
 
                 <div class="form-field">
                     <label for="categoryName">Nome categoria *</label>
 
-                    <input id="categoryName"
-                           type="text"
-                           @bind="@Model.CategoryName"
-                           placeholder="Es. Pizze"
-                           maxlength="50"
-                           required />
+                    <InputText id="categoryName"
+                            @bind-Value="Model.CategoryName"
+                            placeholder="Es. Pizze"
+                            minlength="3"
+                            maxlength="150"
+                            required />
+
+                    <ValidationMessage For="@(() => Model.CategoryName)" />
+
                 </div>
 
                 <div class="form-field">
                     <label for="categoryIcon">Icona</label>
                     <div class="select-wrapper">
-                        <select id="categoryIcon" @bind="Model.CategoryIcon">
+                        <InputSelect id="categoryIcon" @bind-Value="Model.CategoryIcon">
                             <option value=" ">Seleziona un' icona</option>
                             @foreach (var icon in AvailableIcons ?? [])
                             {
                                 <option value="@icon.Icon">@icon.Name</option>
                             }
-                        </select>
+                        </InputSelect>
                     </div>
+
+                    <ValidationMessage For="@(() => Model.CategoryIcon)" />
 
                     <div class="category-icon-preview">
                         <i class="bi @Model.CategoryIcon"></i>
@@ -80,7 +85,7 @@
 
                 </div>
 
-            </form>
+            </EditForm>
 
         </aside>
     </div>

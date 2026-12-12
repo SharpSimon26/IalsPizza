@@ -24,19 +24,22 @@
                 </button>
             </div>
 
-            <form class="dish-form"
-                  @onsubmit="OnSave"
-                  @onsubmit:preventDefault>
+            <EditForm class="drawer-form" Model="Model" OnValidSubmit="OnSave">
+
+                <DataAnnotationsValidator />
 
                 <div class="form-field">
                     <label for="ingredientName">Nome ingrediente *</label>
 
-                    <input id="ingredientName"
-                           type="text"
-                           @bind="@Model.IngredientName"
-                           placeholder="Es. Rosmarino"
-                           maxlength="255"
-                           required />
+                    <InputText id="ingredientName"
+                        @bind-Value="Model.IngredientName"
+                        placeholder="Es. Rosmarino"
+                        minlength="3"
+                        maxlength="255"
+                        required />               
+
+                    <ValidationMessage For="@(() => Model.IngredientName)" />
+
                 </div>
 
                 @if (!string.IsNullOrWhiteSpace(ErrorMessage))
@@ -48,7 +51,6 @@
                 }
 
                 <div class="drawer-footer">
-
                     <button type="button"
                             class="drawer-cancel"
                             @onclick="OnClose">
@@ -59,10 +61,9 @@
                         <i class="bi bi-check-lg"></i>
                         @(IsEditing ? "Salva modifiche" : "Salva ingrediente")
                     </button>
-
                 </div>
 
-            </form>
+            </EditForm>
 
         </aside>
     </div>

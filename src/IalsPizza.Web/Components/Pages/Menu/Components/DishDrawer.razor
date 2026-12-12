@@ -24,50 +24,61 @@
                 </button>
             </div>
 
-            <form class="dish-form" 
-                @onsubmit="@OnSave"
-                @onsubmit:preventDefault>
+            <EditForm class="drawer-form" Model="Model" OnValidSubmit="OnSave">
+
+                <DataAnnotationsValidator />
 
                 <div class="form-field">
                     <label for="dishName">Nome piatto *</label>
-                    <input id="dishName"
-                        type="text"
-                        @bind="Model.DishName"
+
+                    <InputText id="dishName"
+                        @bind-Value="Model.DishName"
                         placeholder="Es. Pizza Prosciutto e Funghi"
+                        minlength="3"
                         maxlength="150"
                         required />
+
+                    <ValidationMessage For="@(() => Model.DishName)" />
                 </div>
 
                 <div class="form-field">
                     <label for="dishDescription">Descrizione</label>
-                    <textarea id="dishDescription"
-                            @bind="Model.Description"
+
+                    <InputTextArea id="dishDescription"
+                            @bind-Value="Model.Description"
                             placeholder="Descrivi brevemente il piatto..."
                             maxlength="255"
-                            rows="3"></textarea>
+                            rows="3"></InputTextArea>
+    
+                    <ValidationMessage For="@(() => Model.Description)" />
                 </div>
 
                 <div class="form-field">
                     <label for="dishCategory">Categoria *</label>
+
                     <div class="select-wrapper">
-                        <select id="dishCategory" @bind="Model.CategoryId" required>
+                        <InputSelect id="dishCategory" @bind-Value="Model.CategoryId" required>
                             <option value="0">Seleziona una categoria</option>
                             @foreach (var category in Categories)
                             {
                                 <option value="@category.CategoryId">@category.CategoryName</option>
                             }
-                        </select>
+                        </InputSelect>
                     </div>
+
+                    <ValidationMessage For="@(() => Model.CategoryId)" />
                 </div>
 
                 <div class="form-field">
                     <label for="dishPrice">Prezzo (€) *</label>
-                    <input id="dishPrice"
-                        type="number"
-                        @bind="Model.UnitPrice"
+
+                    <InputNumber id="dishPrice"
+                        @bind-Value="Model.UnitPrice"
                         min="0"
                         step="0.01"
                         required />
+
+                        <ValidationMessage For="@(() => Model.UnitPrice)" />
                 </div>
 
                 <div class="form-field">
@@ -106,7 +117,7 @@
                             <small>Il piatto sarà ordinabile dai clienti.</small>
                         </span>
 
-                        <input type="checkbox" @bind="Model.IsAvailable" />
+                        <InputCheckbox @bind-Value="Model.IsAvailable" />
                     </label>
                 </div>
 
@@ -131,7 +142,7 @@
                     </button>
                 </div>
 
-            </form>
+            </EditForm>
 
         </aside>
 
