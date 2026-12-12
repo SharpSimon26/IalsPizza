@@ -1,5 +1,5 @@
 using IalsPizza.Application.DTOs.Dish;
-using IalsPizza.Web.ViewModels;
+using IalsPizza.Web.ViewModels.Menu.Dishes;
 
 namespace IalsPizza.Web.Mappings;
 

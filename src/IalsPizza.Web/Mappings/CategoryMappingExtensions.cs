@@ -1,5 +1,5 @@
 using IalsPizza.Application.DTOs.Category;
-using IalsPizza.Web.ViewModels;
+using IalsPizza.Web.ViewModels.Menu.Categories;
 
 namespace IalsPizza.Web.Mappings;
 

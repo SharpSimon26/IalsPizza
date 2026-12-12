@@ -1,6 +1,6 @@
-namespace IalsPizza.Web.ViewModels;
+namespace IalsPizza.Web.ViewModels.Menu.Dishes;
 
-public class DishFormViewModel
+public sealed class DishFormViewModel
 {
     public int? DishId { get; set; }
     public string DishName { get; set; } = string.Empty;

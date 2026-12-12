@@ -1,4 +1,4 @@
-namespace IalsPizza.Web.ViewModels;
+namespace IalsPizza.Web.ViewModels.Tables;
 
 public sealed record TableViewModel(
     int TableId,

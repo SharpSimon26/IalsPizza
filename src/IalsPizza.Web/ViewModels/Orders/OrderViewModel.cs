@@ -1,4 +1,4 @@
-namespace IalsPizza.Web.ViewModels;    
+namespace IalsPizza.Web.ViewModels.Orders;    
     
 public sealed record OrderViewModel(
     int OrderId,

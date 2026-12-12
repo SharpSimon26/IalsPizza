@@ -1,6 +1,6 @@
-namespace IalsPizza.Web.ViewModels;
+namespace IalsPizza.Web.ViewModels.Menu.Categories;
 
-public class CategoryFormViewModel
+public sealed class CategoryFormViewModel
 {
     public int? CategoryId { get; set; }
     public string CategoryName { get; set; } = string.Empty;

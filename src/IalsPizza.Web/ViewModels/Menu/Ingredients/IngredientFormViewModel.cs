@@ -1,6 +1,6 @@
-namespace IalsPizza.Web.ViewModels;
+namespace IalsPizza.Web.ViewModels.Menu.Ingredients;
 
-public class IngredientFormViewModel
+public sealed class IngredientFormViewModel
 {
     public int? IngredientId { get; set; }
 

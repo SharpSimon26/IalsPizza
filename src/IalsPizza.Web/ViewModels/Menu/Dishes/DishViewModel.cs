@@ -1,6 +1,6 @@
-namespace IalsPizza.Web.ViewModels;
+namespace IalsPizza.Web.ViewModels.Menu.Dishes;
 
-public record DishViewModel(
+public sealed record DishViewModel(
     int DishId, 
     string DishName, 
     string? Description, 
