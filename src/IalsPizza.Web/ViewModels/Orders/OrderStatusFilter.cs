@@ -5,6 +5,6 @@ public enum OrderStatusFilter
     All,
     Pending,
     Preparing,
-    Ready,
-    ToServe
+    ToServe,
+    Served,
 }

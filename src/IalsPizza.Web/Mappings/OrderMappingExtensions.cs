@@ -5,22 +5,5 @@ namespace IalsPizza.Web.Mappings;
 
 public static class OrderMappingExtensions
 {
-    public static OrderLineViewModel ToViewModel(this OrderLineDto dto)
-    {
-        return new OrderLineViewModel(
-            OrderLineId: dto.OrderLineId,
-            DishId: dto.DishId,
-            DishName: dto.DishName,
-            Quantity: dto.Quantity,
-            UnitPrice: dto.UnitPrice,
-            Notes: dto.OrderLineNotes,
-            Status: (LineStatus)dto.OrderLineStatusId);
-    }
 
-    public static CreateOrderLineRequest ToCreateRequest(this OrderLineViewModel viewModel)
-    {
-        return new CreateOrderLineRequest(
-                DishId: viewModel.DishId,
-                OrderLineNotes: viewModel.Notes);
-    }
 }

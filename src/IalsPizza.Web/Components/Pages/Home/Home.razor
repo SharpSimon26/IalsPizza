@@ -1,5 +1,11 @@
 ﻿@page "/"
 
+@using IalsPizza.Application.Interfaces.Queries
+@using IalsPizza.Web.Mappings
+@using IalsPizza.Web.ViewModels.Orders
+
+@inject IOrderQueries orderQueries
+
 <PageTitle>IAL's Pizza | Dashboard</PageTitle>
 
 <div class="dashboard">
@@ -46,7 +52,7 @@
             </div>
             <div class="stat-info">
                 <span>In preparazione</span>
-                <strong>4</strong>
+                <strong>@GetCountByStatus(OrderStatus.Preparing)</strong>
                 <small>Portate in lavorazione</small>
             </div>
         </div>
@@ -57,7 +63,7 @@
             </div>
             <div class="stat-info">
                 <span>Da servire</span>
-                <strong>2</strong>
+                <strong>@GetCountByStatus(OrderStatus.ToServe)</strong>
                 <small>Portate pronte</small>
             </div>
         </div>
@@ -195,3 +201,19 @@
     </div>
 
 </div>
+
+@code {
+    private List<OrderLineStatisticsViewModel> _orderLineStats = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        // Statistiche ordini
+        _orderLineStats = (await orderQueries.GetOrderStatisticsAsync()).ToViewModel();
+    }
+
+    private int GetCountByStatus(OrderStatus status)
+    {
+        return _orderLineStats.FirstOrDefault(o => o.OrderLineStatusId == (int)status)?
+                              .LineCount ?? -1;
+    }
+}

@@ -17,7 +17,6 @@ public class OrderQueries : AbstractRepository, IOrderQueries
     {
         using IDbConnection conn = await CreateConnectionAsync(cancellationToken);
 
-        // TODO: implementare un sistema di filtraggio o paginazione
         const string sql = """
             select
                 o.OrderID,
@@ -58,7 +57,7 @@ public class OrderQueries : AbstractRepository, IOrderQueries
             .ToList();
     }
 
-    public async Task<OrderDetailDto?> GetOrderDetailsAsync(int orderId, CancellationToken cancellationToken)
+    public async Task<OrderDetailDto?> GetOrderDetailsAsync(int orderId, CancellationToken cancellationToken = default)
     {
         using IDbConnection conn = await CreateConnectionAsync(cancellationToken);
 
@@ -72,7 +71,8 @@ public class OrderQueries : AbstractRepository, IOrderQueries
             from Orders o
             inner join 
                 Tables t
-                on t.TableID = o.TableID;
+                on t.TableID = o.TableID
+            where o.OrderID = @orderId;
 
             select
                 ol.OrderLineID,
@@ -125,5 +125,33 @@ public class OrderQueries : AbstractRepository, IOrderQueries
                 )).ToList());
 
         return dto;
+    }
+
+    public async Task<IReadOnlyList<OrderLineStatisticsDto>> GetOrderStatisticsAsync(CancellationToken cancellationToken = default)
+    {
+        using IDbConnection conn = await CreateConnectionAsync(cancellationToken);
+
+        const string sql = """
+            select
+                ols.OrderLineStatusID,
+                ols.OrderLineStatusName,
+                count(ol.OrderLineID) as LineCount
+            from OrderLineStatuses ols
+            left join OrderLines ol
+                on ol.OrderLineStatusID = ols.OrderLineStatusID
+            group by
+                ols.OrderLineStatusID,
+                ols.OrderLineStatusName
+            order by
+                ols.OrderLineStatusID;
+            """;
+
+        var results = (await conn.QueryAsync<OrderLineStatisticsDto>(
+            new CommandDefinition(
+                sql, 
+                cancellationToken: cancellationToken)
+        )).AsList();
+
+        return results;
     }
 }

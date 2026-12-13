@@ -42,8 +42,8 @@
         {
             OrderStatus.Pending =>   "In attesa",
             OrderStatus.Preparing => "In preparazione",
-            OrderStatus.Ready =>     "Pronto",
             OrderStatus.ToServe =>   "Da servire",
+            OrderStatus.Served =>    "Servito",
             _ =>                     "Sconosciuto"
         };
 
@@ -52,8 +52,8 @@
         {
             OrderStatus.Pending =>   "status-pending",
             OrderStatus.Preparing => "status-preparing",
-            OrderStatus.Ready =>     "status-ready",
             OrderStatus.ToServe =>   "status-to-serve",
+            OrderStatus.Served =>    "status-ready",
             _ => string.Empty
         };
 
@@ -62,8 +62,8 @@
         {
             OrderStatus.Pending =>   "In attesa di preparazione",
             OrderStatus.Preparing => "Preparazione in corso",
-            OrderStatus.Ready =>     "Portate pronte",
             OrderStatus.ToServe =>   "In attesa di essere servito",
+            OrderStatus.Served =>    "Portate servite",
             _ => string.Empty
         };
 }

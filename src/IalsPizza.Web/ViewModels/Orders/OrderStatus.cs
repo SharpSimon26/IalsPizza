@@ -2,8 +2,9 @@ namespace IalsPizza.Web.ViewModels.Orders;
 
 public enum OrderStatus
 {
-        Pending,
+        Pending = 1,
         Preparing,
-        Ready,
-        ToServe
+        ToServe,
+        Served,
+        Canceled
 }
