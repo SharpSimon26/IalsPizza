@@ -96,6 +96,7 @@
             "menu" => "Menu",
             "history" => "Storico",
             _ when path.StartsWith("orders/") => "Dettaglio ordine",
+            _ when path.StartsWith("tables/manage") => "Gestione tavoli",
             _ => "IAL's Pizza"
         };
     }

@@ -19,6 +19,7 @@ public class TableQueries : AbstractRepository, ITableQueries
             select 
                 t.TableID, 
                 t.TableCode,
+                t.IsActive,
                 o.OrderID,
                 count(ol.OrderLineID) DishCount,
                 o.OrderDate OpenedAt,
@@ -31,6 +32,7 @@ public class TableQueries : AbstractRepository, ITableQueries
             group by
                 t.TableID,
                 t.TableCode,
+                t.IsActive,
                 o.OrderID,
                 o.OrderDate,
                 o.ClosedAt

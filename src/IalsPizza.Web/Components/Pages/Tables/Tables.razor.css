@@ -189,6 +189,11 @@
         gap: 22px;
     }
 
+    .tables-grid {
+        grid-template-columns: repeat(1, minmax(0, 1fr));
+        gap: 12px;
+    }
+
     .tables-heading h1 {
         font-size: 1.25rem;
     }

@@ -1,0 +1,37 @@
+@using IalsPizza.Web.ViewModels.Tables
+
+<article class="table-management-card">
+
+    <div class="table-management-card-icon">
+        <i class="bi bi-grid"></i>
+    </div>
+
+    <div class="table-management-card-info">
+        <strong>@Model.TableCode</strong>
+
+        <span class="table-management-status @(Model.IsActive
+            ? "active"
+            : "inactive")">
+            @(Model.IsActive ? "Attivo" : "Disattivato")
+        </span>
+    </div>
+
+    <div class="table-management-card-actions">
+        <button type="button"
+                class="table-management-edit"
+                @onclick="OnEdit"
+                aria-label="@($"Modifica {Model.TableCode}")"
+                title="Modifica tavolo">
+            <i class="bi bi-pencil"></i>
+        </button>
+    </div>
+
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public TableViewModel Model { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback OnEdit { get; set; }
+}

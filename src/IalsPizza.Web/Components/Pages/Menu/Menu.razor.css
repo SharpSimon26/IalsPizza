@@ -152,35 +152,6 @@
     font-size: .8rem;
 }
 
-/* Pulsante nuovo piatto */
-
-.add-dish-button {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 10px 15px;
-    border: 1px solid var(--accent);
-    border-radius: 8px;
-    background: var(--accent);
-    color: #202b38;
-    font-size: .82rem;
-    font-weight: 650;
-    cursor: pointer;
-    transition: background .2s ease, transform .2s ease;
-}
-
-.add-dish-button i {
-    display: inline-block;
-    font-size: 1rem;
-    line-height: 1;
-}
-
-.add-dish-button:hover {
-    background: var(--accent-hover);
-    transform: translateY(-1px);
-}
-
 /* Menu di navigazione */
 
 .menu-tabs {

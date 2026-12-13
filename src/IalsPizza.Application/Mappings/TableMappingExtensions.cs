@@ -8,7 +8,8 @@ public static class TableMappingExtensions
     public static TableDto ToDto(this Table table)
     {
         return new TableDto(
-            table.TableId,
-            table.TableCode);
+            TableId: table.TableId,
+            TableCode: table.TableCode,
+            IsActive: table.IsActive);
     }
 }

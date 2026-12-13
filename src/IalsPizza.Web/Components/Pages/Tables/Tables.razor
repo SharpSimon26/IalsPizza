@@ -1,14 +1,11 @@
 ﻿@page "/tables"
 
 @using IalsPizza.Application.Interfaces.Queries
-@using IalsPizza.Application.Interfaces.Repositories
 @using IalsPizza.Web.Components.Pages.Tables.Components
 @using IalsPizza.Web.Mappings
 @using IalsPizza.Web.ViewModels.Tables
 
-@inject ILogger<Tables> Logger
 @inject ITableQueries tableQueries
-@inject ITableApplicationService tableApplicationService
 
 <PageTitle>IAL's Pizza | Tavoli</PageTitle>
 
@@ -18,6 +15,11 @@
         <div>
             <p>Monitora la disponibilità e gli ordini dei tavoli.</p>
         </div>
+
+        <a class="btn-primary-add" href="/tables/manage">
+            <i class="bi bi-grid"></i>
+            Gestione tavoli
+        </a>       
     </div>
 
     <div class="tables-summary">
@@ -107,57 +109,34 @@
 </div>
 
 @code {
+
     private List<TableViewModel> _tables = [];
 
     protected override async Task OnInitializedAsync()
     {
         _tables = (await tableQueries.GetTablesAsync())
-            .Select(dto => dto.ToViewModel())
-            .ToList();
-    }
-
-    private enum TableFilter
-    {
-        All,
-        Free,
-        Occupied
+            .ToViewModelList();
     }
 
     private TableFilter _currentFilter = TableFilter.All;
 
-    private int FreeTablesCount 
-    { 
-        get
+    private int FreeTablesCount => 
+        _tables.Count(t => !t.IsOccupied);
+
+    private int OccupiedTablesCount =>
+        _tables.Count(t => t.IsOccupied);
+
+    private IEnumerable<TableViewModel> FilteredTables =>
+        _currentFilter switch
         {
-            return _tables.Count(t => !t.IsOccupied);
-        }
-    }
+            TableFilter.Free =>
+                _tables.Where(t => !t.IsOccupied),
 
+            TableFilter.Occupied =>
+                _tables.Where(t => t.IsOccupied),
 
-    private int OccupiedTablesCount
-    {
-        get
-        {
-            return _tables.Count(t => t.IsOccupied);
-        }
-    }
-
-    private IEnumerable<TableViewModel> FilteredTables
-    {
-        get
-        {
-            return _currentFilter switch
-            {
-                TableFilter.Free =>
-                    _tables.Where(t => !t.IsOccupied),
-
-                TableFilter.Occupied =>
-                    _tables.Where(t => t.IsOccupied),
-
-                _ => _tables
-            };
-        }
-    }
+            _ => _tables
+        };
 
     private void SetFilter(TableFilter filter)
     {
@@ -170,4 +149,5 @@
             ? "filter-button active"
             : "filter-button";
     }
+
 }

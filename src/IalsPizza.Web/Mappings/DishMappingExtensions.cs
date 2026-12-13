@@ -43,4 +43,10 @@ public static class DishMappingExtensions
             Ingredients: dto.Ingredients.ToList(),
             CategoryId: dto.CategoryId);
     }
+
+    public static List<DishViewModel> ToViewModelList(this IEnumerable<DishDto> dtos)
+    {
+        return dtos.Select(dto => dto.ToViewModel())
+                   .ToList();
+    }
 }

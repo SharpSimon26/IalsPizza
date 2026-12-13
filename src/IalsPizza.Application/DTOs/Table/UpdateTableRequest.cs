@@ -2,4 +2,5 @@
 
 public sealed record UpdateTableRequest(
     int TableId,
-    string TableCode);
+    string TableCode,
+    bool IsActive);

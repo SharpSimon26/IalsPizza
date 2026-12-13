@@ -7,6 +7,7 @@
 @using IalsPizza.Web.ViewModels.Menu.Categories
 @using IalsPizza.Web.ViewModels.Menu.Dishes
 @using IalsPizza.Web.ViewModels.Menu.Ingredients
+@using IalsPizza.Web.ViewModels.Menu
 
 @inject IJSRuntime JS
 @inject ILogger<Menu> Logger
@@ -36,21 +37,21 @@
 
         @if (_currentSection == MenuSection.Dishes)
         {
-            <button class="add-dish-button" @onclick="OpenDishDrawer">
+            <button class="btn-primary-add" @onclick="OpenDishDrawer">
                 <i class="bi bi-plus-lg"></i>
                 Nuovo piatto
             </button>
         }
         else if (_currentSection == MenuSection.Ingredients)
         {
-            <button class="add-dish-button" @onclick="OpenIngredientDrawer">
+            <button class="btn-primary-add" @onclick="OpenIngredientDrawer">
                 <i class="bi bi-plus-lg"></i>
                 Nuovo ingrediente
             </button>
         }
         else
         {
-            <button class="add-dish-button" @onclick="OpenCategoryDrawer">
+            <button class="btn-primary-add" @onclick="OpenCategoryDrawer">
                 <i class="bi bi-plus-lg"></i>
                 Nuova categoria
             </button>
@@ -293,23 +294,13 @@
     protected override async Task OnInitializedAsync()
     {
         _ingredients = (await ingredientQueries.GetIngredientsAsync())
-            .Select(dto => dto.ToViewModel())
-            .ToList();
+            .ToViewModelList();
 
         _categories = (await categoryQueries.GetCategoriesAsync())
-            .Select(dto => dto.ToViewModel())
-            .ToList();
+            .ToViewModelList();
 
         _dishes = (await dishQueries.GetDishesAsync())
-            .Select(dto => dto.ToViewModel())
-            .ToList();
-    }
-
-    private enum MenuSection
-    {
-        Dishes,
-        Ingredients,
-        Categories
+            .ToViewModelList();
     }
 
     private MenuSection _currentSection = MenuSection.Dishes;
@@ -322,13 +313,6 @@
     /***********************************************************/
     /* DISHES                                                  */
     /***********************************************************/
-    private enum DishFilter
-    {
-        All,
-        Available,
-        Unavailable
-    }
-
     private DishFilter _currentFilter = DishFilter.All;
 
     private int AvailableDishesCount =>
@@ -367,7 +351,7 @@
 
     private void OpenDishDrawer()
     {
-        _dishFormViewModel = new DishFormViewModel();
+        _dishFormViewModel = new();
         _dishformError = null;
         _isDishDrawerOpen = true;
     }

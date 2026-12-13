@@ -20,7 +20,8 @@ public class TableRepository : AbstractRepository, ITableRepository
         const string sql = """
             select
                 TableID,
-                TableCode
+                TableCode,
+                IsActive
             from
                 Tables
             where
@@ -38,7 +39,7 @@ public class TableRepository : AbstractRepository, ITableRepository
             return null;
         }
 
-        return Table.Rehydrate(row.TableId, row.TableCode);
+        return Table.Rehydrate(row.TableId, row.TableCode, row.IsActive);
     }
 
     public async Task<bool> ExistsByNameAsync(string tableCode, int? excludeId = null, CancellationToken cancellationToken = default)
@@ -69,17 +70,20 @@ public class TableRepository : AbstractRepository, ITableRepository
 
         const string sql = """
             insert into 
-                Tables (TableCode)
+                Tables (TableCode, IsActive)
             output 
                 inserted.TableID
             values 
-                (@TableCode)
+                (@TableCode, @IsActive)
             """;
 
         var newId = await conn.ExecuteScalarAsync<int>(
             new CommandDefinition(
                 sql,
-                new { table.TableCode },
+                new { 
+                    table.TableCode,
+                    table.IsActive
+                },
                 cancellationToken: cancellationToken));
 
         return newId;
@@ -93,7 +97,8 @@ public class TableRepository : AbstractRepository, ITableRepository
             update
                 Tables
             set
-                TableCode = @TableCode
+                TableCode = @TableCode,
+                IsActive = @IsActive
             where
                 TableID = @TableId
             """;
@@ -101,7 +106,12 @@ public class TableRepository : AbstractRepository, ITableRepository
         await conn.ExecuteAsync(
             new CommandDefinition(
                 sql,
-                new { table.TableCode, table.TableId },
+                new
+                { 
+                    TableCode = table.TableCode, 
+                    TableId = table.TableId,
+                    IsActive = table.IsActive
+                },
                 cancellationToken: cancellationToken
             ));
     }

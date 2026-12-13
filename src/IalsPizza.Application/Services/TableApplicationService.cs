@@ -30,7 +30,8 @@ public class TableApplicationService : ITableApplicationService
     public async Task<TableDto> CreateAsync(CreateTableRequest request, CancellationToken cancellationToken = default)
     {
         var table = new Table(
-                tableCode: request.TableCode);
+                tableCode: request.TableCode,
+                isActive: request.IsActive);
 
         if (await _tableRepository.ExistsByNameAsync(table.TableCode, cancellationToken: cancellationToken))
         {
@@ -50,6 +51,7 @@ public class TableApplicationService : ITableApplicationService
                     ?? throw new KeyNotFoundException($"Tavolo '{request.TableId}' non trovato.");
 
         table.Rename(request.TableCode);
+        table.SetActive(request.IsActive);
 
         if (await _tableRepository.ExistsByNameAsync(table.TableCode, excludeId: table.TableId, cancellationToken: cancellationToken))
         {
@@ -59,15 +61,5 @@ public class TableApplicationService : ITableApplicationService
         await _tableRepository.UpdateAsync(table, cancellationToken);
 
         return table.ToDto();
-    }
-
-    public async Task DeleteAsync(int tableId, CancellationToken cancellationToken = default)
-    {
-        var table = await _tableRepository.GetByIdAsync(tableId, cancellationToken)
-                    ?? throw new KeyNotFoundException($"Tavolo '{tableId}' non trovato.");
-
-        // TODO: Verifica che non ci siano ordini attivi prima di cancellare il tavolo
-
-        await _tableRepository.DeleteAsync(tableId, cancellationToken);
     }
 }

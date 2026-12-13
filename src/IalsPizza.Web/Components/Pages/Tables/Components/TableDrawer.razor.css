@@ -1,0 +1,29 @@
+/* Disponibilità */
+
+.availability-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid var(--app-border);
+    border-radius: 8px;
+    background: var(--app-bg);
+    cursor: pointer;
+}
+
+.availability-option span {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.availability-option strong {
+    color: var(--app-text);
+    font-size: .82rem;
+}
+
+.availability-option small {
+    color: var(--app-muted);
+    font-size: .72rem;
+}

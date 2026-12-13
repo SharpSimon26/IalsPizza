@@ -1,0 +1,100 @@
+@using IalsPizza.Web.ViewModels.Tables
+
+@if (IsOpen)
+{
+    <div class="drawer-backdrop" @onclick="OnClose">
+        <aside class="dish-drawer" @onclick:stopPropagation>
+
+            <div class="drawer-header">
+                <div>
+                    <h2>@(IsEditing
+                        ? "Modifica tavolo"
+                        : "Nuovo tavolo")</h2>
+
+                    <span>@(IsEditing
+                        ? "Modifica il nome del tavolo selezionato."
+                        : "Inserisci il nome del nuovo tavolo.")</span>
+                </div>
+
+                <button type="button"
+                        class="drawer-close"
+                        @onclick="OnClose"
+                        aria-label="Chiudi pannello">
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </div>
+
+            <EditForm class="drawer-form" Model="Model" OnValidSubmit="OnSave">
+
+                <DataAnnotationsValidator />
+
+                <div class="form-field">
+                    <label for="tableCode">Nome tavolo *</label>
+
+                    <InputText id="tableCode"
+                            @bind-Value="Model.TableCode"
+                            placeholder="Es. Tavolo 1"
+                            minlength="1"
+                            maxlength="50" />
+
+                    <ValidationMessage For="@(() => Model.TableCode)" />
+                </div>
+
+                <div class="form-field">
+                    <label class="availability-option">
+                        <span>
+                            <strong>Disponibile per l'uso</strong>
+                        </span>
+
+                        <InputCheckbox @bind-Value="Model.IsActive" />
+                    </label>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+                {
+                    <div class="form-error">
+                        <i class="bi bi-exclamation-circle"></i>
+                        @ErrorMessage
+                    </div>
+                }
+
+                <div class="drawer-footer">
+
+                    <button type="button"
+                            class="drawer-cancel"
+                            @onclick="OnClose">
+                        Annulla
+                    </button>
+
+                    <button type="submit" class="drawer-save">
+                        <i class="bi bi-check-lg"></i>
+                        @(IsEditing ? "Salva modifiche" : "Salva tavolo")
+                    </button>
+
+                </div>
+
+            </EditForm>
+
+        </aside>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public bool IsOpen { get; set; }
+
+    [Parameter]
+    public bool IsEditing { get; set; }
+
+    [Parameter, EditorRequired]
+    public TableFormViewModel Model { get; set; } = new();
+
+    [Parameter]
+    public string? ErrorMessage { get; set; }
+
+    [Parameter]
+    public EventCallback OnSave { get; set; }
+
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+}

@@ -24,4 +24,10 @@ public static class IngredientMappingExtensions
             IngredientId: dto.IngredientId,
             IngredientName: dto.IngredientName);
     }
+
+    public static List<IngredientViewModel> ToViewModelList(this IEnumerable<IngredientDto> dtos)
+    {
+        return dtos.Select(dto => dto.ToViewModel())
+                   .ToList();
+    }
 }

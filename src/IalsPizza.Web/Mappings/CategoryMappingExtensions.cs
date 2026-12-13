@@ -28,4 +28,10 @@ public static class CategoryMappingExtensions
             CategoryIcon: dto.CategoryIcon
         );
     }
+
+    public static List<CategoryViewModel> ToViewModelList(this IEnumerable<CategoryDto> dtos)
+    {
+        return dtos.Select(dto => dto.ToViewModel())
+                   .ToList();
+    }
 }

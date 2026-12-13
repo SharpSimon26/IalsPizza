@@ -1,0 +1,141 @@
+@page "/tables/manage"
+
+@using IalsPizza.Application.Interfaces.Queries
+@using IalsPizza.Application.Interfaces.Repositories
+@using IalsPizza.Web.Components.Pages.Tables.Components
+@using IalsPizza.Web.Mappings
+@using IalsPizza.Web.ViewModels.Tables
+
+@inject ILogger<Tables> Logger
+@inject ITableQueries tableQueries
+@inject ITableApplicationService tableApplicationService
+
+<PageTitle>IAL's Pizza | Gestione Tavoli</PageTitle>
+
+<div class="tables-page">
+
+    <div class="tables-heading">
+        <div>
+            <p>Permette di aggiungere e modificare i tavoli.</p>
+        </div>
+
+        <button class="btn-primary-add" @onclick="OpenTableDrawer">
+            <i class="bi bi-plus-lg"></i>
+            Nuovo tavolo
+        </button>       
+    </div>
+
+    <div class="tables-grid">
+
+        @foreach (var table in _tables)
+        {
+            <TableManagementCard @key="@table.TableId"
+                                 Model="@table"
+                                 OnEdit="() => OpenEditTableDrawer(table)" />
+        }
+
+    </div>
+
+    <TableDrawer IsOpen="@_isTableDrawerOpen"
+                 IsEditing="@_tableFormViewModel.TableId.HasValue"
+                 Model="_tableFormViewModel"
+                 ErrorMessage="@_tableFormError"
+                 OnSave="SaveTableAsync"
+                 OnClose="CloseTableDrawer" />
+
+</div>
+
+@code {
+
+    private List<TableViewModel> _tables = [];
+
+    private TableFormViewModel _tableFormViewModel = new();
+
+    private bool _isTableDrawerOpen;
+
+    private string? _tableFormError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _tables = (await tableQueries.GetTablesAsync())
+            .ToViewModelList();
+    }
+
+    private void OpenTableDrawer()
+    {
+        _tableFormViewModel = new();
+        _tableFormError = null;
+        _isTableDrawerOpen = true;
+    }
+
+    private void OpenEditTableDrawer(TableViewModel table)
+    {
+        _tableFormViewModel = new TableFormViewModel
+        {
+            TableId = table.TableId,
+            TableCode = table.TableCode,
+            IsActive = table.IsActive
+        };
+
+        _tableFormError = null;
+        _isTableDrawerOpen = true;
+    }
+
+    private void CloseTableDrawer()
+    {
+        _isTableDrawerOpen = false;
+    }
+
+    private async Task SaveTableAsync()
+    {
+        if (string.IsNullOrWhiteSpace(_tableFormViewModel.TableCode))
+        {
+            _tableFormError = "Inserisci il nome del tavolo.";
+            return;
+        }
+
+        try
+        {
+            if (_tableFormViewModel.TableId.HasValue)
+            {
+                // Modifica un tavolo esistente
+                var index = _tables.FindIndex(
+                    t => t.TableId == _tableFormViewModel.TableId.Value);
+
+                if (index < 0)
+                {
+                    _tableFormError = "Il tavolo da modificare non è stato trovato.";
+                    return;
+                }
+
+                var request = _tableFormViewModel.ToUpdateRequest();
+                var updateTable = await tableApplicationService.UpdateAsync(request);
+                var viewModel = updateTable.ToViewModel();
+                _tables[index] = viewModel;
+            }
+            else
+            {
+                // Inserimento di un nuovo tavolo
+                var request = _tableFormViewModel.ToCreateRequest();
+                var createTable = await tableApplicationService.CreateAsync(request);
+                var viewModel = createTable.ToViewModel();
+                _tables.Add(viewModel);
+            }
+            
+            CloseTableDrawer();
+        }
+        catch (InvalidOperationException ex)
+        {
+            _tableFormError = ex.Message;
+        }
+        catch (Exception ex)
+        {
+            _tableFormError = "Si è verificato un errore durante il salvataggio.";
+
+            Logger.LogError(
+                ex,
+                "Errore durante il salvataggio del tavolo {TableCode}",
+                _tableFormViewModel.TableCode);
+        }
+    }
+}

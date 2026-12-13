@@ -4,7 +4,7 @@ namespace IalsPizza.Domain.Entities;
 
 public partial class Table
 {
-    public Table(string tableCode)
+    public Table(string tableCode, bool isActive)
     {
         if (string.IsNullOrWhiteSpace(tableCode))
         {
@@ -12,16 +12,18 @@ public partial class Table
         }
 
         TableCode = tableCode.Trim();
+        IsActive = isActive;
     }
 
     private Table() { }
 
-    public static Table Rehydrate(int tableId, string tableCode)
+    public static Table Rehydrate(int tableId, string tableCode, bool isActive)
     {
         return new Table
         {
             TableId = tableId,
-            TableCode = tableCode
+            TableCode = tableCode,
+            IsActive = isActive
         };
     }
 
@@ -48,5 +50,10 @@ public partial class Table
         }
 
         TableCode = newCode.Trim();
+    }
+
+    public void SetActive(bool isActive)
+    {
+        IsActive = isActive;
     }
 }

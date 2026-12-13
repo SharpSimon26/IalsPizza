@@ -2,4 +2,5 @@
 
 internal sealed record TableRow(
     int TableId,
-    string TableCode);
+    string TableCode,
+    bool IsActive);
