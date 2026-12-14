@@ -23,6 +23,13 @@ public class OrderQueries : AbstractRepository, IOrderQueries
                 o.TableID,
                 t.TableCode,
                 count(*) as DishCount,
+
+                sum(case when ol.OrderLineStatusID = 1 then 1 else 0 end) as PendingCount,
+                sum(case when ol.OrderLineStatusID = 2 then 1 else 0 end) as PreparingCount,
+                sum(case when ol.OrderLineStatusID = 3 then 1 else 0 end) as ToServeCount,
+                sum(case when ol.OrderLineStatusID = 4 then 1 else 0 end) as ServedCount,
+                sum(case when ol.OrderLineStatusID = 5 then 1 else 0 end) as CanceledCount,
+
                 o.OrderDate,
                 o.ClosedAt
             from Orders o
@@ -51,6 +58,11 @@ public class OrderQueries : AbstractRepository, IOrderQueries
                     TableId: order.TableID,
                     TableCode: order.TableCode,
                     DishCount: order.DishCount,
+                    PendingCount: order.PendingCount,
+                    PreparingCount: order.PreparingCount,
+                    ToServeCount: order.ToServeCount,
+                    ServedCount: order.ServedCount,
+                    CanceledCount: order.CanceledCount,
                     OrderDate: order.OrderDate,
                     ClosedAt: order.ClosedAt
                 ))

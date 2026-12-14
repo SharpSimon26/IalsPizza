@@ -5,5 +5,10 @@ internal sealed record OrderRow(
     int TableID,
     string TableCode,
     int DishCount,
+    int PendingCount,
+    int PreparingCount,
+    int ToServeCount,
+    int ServedCount,
+    int CanceledCount,
     DateTime OrderDate, 
     DateTime? ClosedAt);

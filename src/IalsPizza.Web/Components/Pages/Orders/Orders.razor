@@ -1,6 +1,7 @@
 ﻿@page "/orders"
 
 @using IalsPizza.Application.Interfaces.Queries
+@using IalsPizza.Domain.Shared
 @using IalsPizza.Web.Components.Pages.Orders.Components
 @using IalsPizza.Web.Mappings
 @using IalsPizza.Web.ViewModels.Orders
@@ -31,7 +32,7 @@
             </div>
             <div>
                 <span>In attesa</span>
-                <strong>@GetCountByStatus(OrderStatus.Pending)</strong>
+                <strong>@GetCountByStatus(OrderLineStatuses.Pending)</strong>
             </div>
         </div>
 
@@ -41,7 +42,7 @@
             </div>
             <div>
                 <span>In preparazione</span>
-                <strong>@GetCountByStatus(OrderStatus.Preparing)</strong>
+                <strong>@GetCountByStatus(OrderLineStatuses.Preparing)</strong>
             </div>
         </div>
 
@@ -51,7 +52,7 @@
             </div>
             <div>
                 <span>Da servire</span>
-                <strong>@GetCountByStatus(OrderStatus.ToServe)</strong>
+                <strong>@GetCountByStatus(OrderLineStatuses.ToServe)</strong>
             </div>
         </div>
 
@@ -61,7 +62,7 @@
             </div>
             <div>
                 <span>Servito</span>
-                <strong>@GetCountByStatus(OrderStatus.Served)</strong>
+                <strong>@GetCountByStatus(OrderLineStatuses.Served)</strong>
             </div>
         </div>
 
@@ -85,25 +86,25 @@
                 <button class="@GetFilterClass(OrderStatusFilter.Pending)"
                         @onclick="() => SetFilter(OrderStatusFilter.Pending)">
                     In attesa
-                    <span>@GetCountByStatus(OrderStatus.Pending)</span>
+                    <span>@GetCountByStatus(OrderLineStatuses.Pending)</span>
                 </button>
 
                 <button class="@GetFilterClass(OrderStatusFilter.Preparing)"
                         @onclick="() => SetFilter(OrderStatusFilter.Preparing)">
                     In preparazione
-                    <span>@GetCountByStatus(OrderStatus.Preparing)</span>
+                    <span>@GetCountByStatus(OrderLineStatuses.Preparing)</span>
                 </button>
 
                 <button class="@GetFilterClass(OrderStatusFilter.ToServe)"
                         @onclick="() => SetFilter(OrderStatusFilter.ToServe)">
                     Da servire
-                    <span>@GetCountByStatus(OrderStatus.ToServe)</span>
+                    <span>@GetCountByStatus(OrderLineStatuses.ToServe)</span>
                 </button>
 
                 <button class="@GetFilterClass(OrderStatusFilter.Served)"
                         @onclick="() => SetFilter(OrderStatusFilter.Served)">
                     Servito
-                    <span>@GetCountByStatus(OrderStatus.Served)</span>
+                    <span>@GetCountByStatus(OrderLineStatuses.Served)</span>
                 </button>
             </div>            
         </div>
@@ -145,12 +146,13 @@
         // Elenco degli ordini aperti
         _orders = (await orderQueries.GetOrdersSummaryAsync())
                                     .Where(dto => dto.ClosedAt is null)
+                                    .OrderByDescending(dto => dto.OrderDate)
                                     .Select(dto => new OrderViewModel(
                                         OrderId: dto.OrderId,
                                         TableCode: dto.TableCode,
                                         DishCount: dto.DishCount,
                                         OpenedAt: dto.OrderDate,
-                                        Status: OrderStatus.Pending // TODO: Manca nel dto
+                                        Status: dto.Status
                                     ))
                                     .ToList();
     }
@@ -159,21 +161,21 @@
         _currentFilter switch
         {
             OrderStatusFilter.Pending =>
-                _orders.Where(o => o.Status == OrderStatus.Pending),
+                _orders.Where(o => o.Status == OrderLineStatuses.Pending),
 
             OrderStatusFilter.Preparing =>
-                _orders.Where(o => o.Status == OrderStatus.Preparing),
+                _orders.Where(o => o.Status == OrderLineStatuses.Preparing),
 
             OrderStatusFilter.ToServe =>
-                _orders.Where(o => o.Status == OrderStatus.ToServe),
+                _orders.Where(o => o.Status == OrderLineStatuses.ToServe),
 
              OrderStatusFilter.Served =>
-                _orders.Where(o => o.Status == OrderStatus.Served),           
+                _orders.Where(o => o.Status == OrderLineStatuses.Served),           
 
             _ => _orders
         };
 
-    private int GetCountByStatus(OrderStatus status)
+    private int GetCountByStatus(OrderLineStatuses status)
     {
         return _orderLineStats.FirstOrDefault(o => o.OrderLineStatusId == (int)status)?
                               .LineCount ?? -1;

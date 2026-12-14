@@ -1,4 +1,5 @@
-﻿@using IalsPizza.Web.ViewModels.Orders
+﻿@using IalsPizza.Domain.Shared
+@using IalsPizza.Web.ViewModels.Orders
 
 <a href="@($"/orders/{Model.OrderId}")" class="order-card">
     <div class="order-card-main">
@@ -37,33 +38,33 @@
     [Parameter, EditorRequired]
     public OrderViewModel Model { get; set; }
 
-    private static string GetStatusLabel(OrderStatus status) =>
+    private static string GetStatusLabel(OrderLineStatuses status) =>
         status switch
         {
-            OrderStatus.Pending =>   "In attesa",
-            OrderStatus.Preparing => "In preparazione",
-            OrderStatus.ToServe =>   "Da servire",
-            OrderStatus.Served =>    "Servito",
-            _ =>                     "Sconosciuto"
+            OrderLineStatuses.Pending =>   "In attesa",
+            OrderLineStatuses.Preparing => "In preparazione",
+            OrderLineStatuses.ToServe =>   "Da servire",
+            OrderLineStatuses.Served =>    "Servito",
+            _ =>                           "Sconosciuto"
         };
 
-    private static string GetStatusClass(OrderStatus status) =>
+    private static string GetStatusClass(OrderLineStatuses status) =>
         status switch
         {
-            OrderStatus.Pending =>   "status-pending",
-            OrderStatus.Preparing => "status-preparing",
-            OrderStatus.ToServe =>   "status-to-serve",
-            OrderStatus.Served =>    "status-ready",
+            OrderLineStatuses.Pending =>   "status-pending",
+            OrderLineStatuses.Preparing => "status-preparing",
+            OrderLineStatuses.ToServe =>   "status-to-serve",
+            OrderLineStatuses.Served =>    "status-ready",
             _ => string.Empty
         };
 
-    private static string GetStatusDescription(OrderStatus status) =>
+    private static string GetStatusDescription(OrderLineStatuses status) =>
         status switch
         {
-            OrderStatus.Pending =>   "In attesa di preparazione",
-            OrderStatus.Preparing => "Preparazione in corso",
-            OrderStatus.ToServe =>   "In attesa di essere servito",
-            OrderStatus.Served =>    "Portate servite",
+            OrderLineStatuses.Pending =>   "In attesa di preparazione",
+            OrderLineStatuses.Preparing => "Preparazione in corso",
+            OrderLineStatuses.ToServe =>   "In attesa di essere servito",
+            OrderLineStatuses.Served =>    "Portate servite",
             _ => string.Empty
         };
 }

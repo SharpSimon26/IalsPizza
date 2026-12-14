@@ -1,3 +1,5 @@
+using IalsPizza.Domain.Shared;
+
 namespace IalsPizza.Web.ViewModels.Orders;    
     
 public sealed record OrderViewModel(
@@ -5,4 +7,4 @@ public sealed record OrderViewModel(
     string TableCode,
     int DishCount,
     DateTime OpenedAt,
-    OrderStatus Status);
+    OrderLineStatuses Status);
