@@ -10,7 +10,7 @@ public class TableQueries : AbstractRepository, ITableQueries
 {
     public TableQueries(IDbConnectionFactory connectionFactory) : base(connectionFactory) { }
 
-    public async Task<IReadOnlyList<TableDto>> GetTablesAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<TableDto>> GetTablesAsync(bool activeOnly = false, CancellationToken cancellationToken = default)
     {
         using IDbConnection conn = await CreateConnectionAsync(cancellationToken);
 
@@ -29,6 +29,7 @@ public class TableQueries : AbstractRepository, ITableQueries
                 on o.TableID = t.TableID
             left join OrderLines ol
                 on ol.OrderID = o.OrderID
+            where (@activeOnly = 0 or t.IsActive = 1)
             group by
                 t.TableID,
                 t.TableCode,
@@ -43,6 +44,7 @@ public class TableQueries : AbstractRepository, ITableQueries
         var results = await conn.QueryAsync<TableDto>(
             new CommandDefinition(
                 sql,
+                new { activeOnly },
                 cancellationToken: cancellationToken));
 
         return results.AsList();

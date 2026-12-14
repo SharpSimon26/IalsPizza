@@ -114,7 +114,7 @@
 
     protected override async Task OnInitializedAsync()
     {
-        _tables = (await tableQueries.GetTablesAsync())
+        _tables = (await tableQueries.GetTablesAsync(true))
             .ToViewModelList();
     }
 

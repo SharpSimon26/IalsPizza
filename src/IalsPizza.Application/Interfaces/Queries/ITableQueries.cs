@@ -4,5 +4,5 @@ namespace IalsPizza.Application.Interfaces.Queries;
 
 public interface ITableQueries
 {
-    Task<IReadOnlyList<TableDto>> GetTablesAsync(CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<TableDto>> GetTablesAsync(bool activeOnly = false, CancellationToken cancellationToken = default);
 }
