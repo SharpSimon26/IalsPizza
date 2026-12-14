@@ -1,6 +1,7 @@
 @page "/orders/{OrderId:int}"
 
 @using IalsPizza.Application.Interfaces.Queries
+@using IalsPizza.Domain.Shared
 @using IalsPizza.Web.Mappings
 @using IalsPizza.Web.ViewModels.Orders
 
@@ -49,7 +50,7 @@
 
         <div>
             <i class="bi bi-egg-fried"></i>
-            <span>@_lines.Count(l => l.Status != LineStatus.Cancelled) portate</span>
+            <span>@_lines.Count(l => l.Status != OrderLineStatuses.Canceled) portate</span>
         </div>
     </div>
 
@@ -63,14 +64,14 @@
                     <span>Visualizza lo stato di ogni portata.</span>
                 </div>
 
-                <span class="lines-count">@_lines.Count(l => l.Status != LineStatus.Cancelled) attive</span>
+                <span class="lines-count">@_lines.Count(l => l.Status != OrderLineStatuses.Canceled) attive</span>
             </div>
 
             <div class="order-lines">
 
                 @foreach (var line in _lines)
                 {
-                    <article class="order-line @(line.Status == LineStatus.Cancelled ? "line-cancelled" : "")">
+                    <article class="order-line @(line.Status == OrderLineStatuses.Canceled ? "line-cancelled" : "")">
 
                         <div class="line-main">
 
@@ -247,7 +248,7 @@
 
     private decimal OrderTotal =>
         _lines
-            .Where(l => l.Status != LineStatus.Cancelled)
+            .Where(l => l.Status != OrderLineStatuses.Canceled)
             .Sum(l => l.Total);
 
     private decimal TotalPaid =>
@@ -256,25 +257,25 @@
     private decimal Balance =>
         OrderTotal - TotalPaid;
 
-    private static string GetStatusLabel(LineStatus status) =>
+    private static string GetStatusLabel(OrderLineStatuses status) =>
         status switch
         {
-            LineStatus.Pending => "In attesa",
-            LineStatus.Preparing => "In preparazione",
-            LineStatus.Ready => "Pronta",
-            LineStatus.Served => "Servita",
-            LineStatus.Cancelled => "Annullata",
+            OrderLineStatuses.Pending => "In attesa",
+            OrderLineStatuses.Preparing => "In preparazione",
+            OrderLineStatuses.ToServe => "Pronta",
+            OrderLineStatuses.Served => "Servita",
+            OrderLineStatuses.Canceled => "Annullata",
             _ => string.Empty
         };
 
-    private static string GetStatusClass(LineStatus status) =>
+    private static string GetStatusClass(OrderLineStatuses status) =>
         status switch
         {
-            LineStatus.Pending => "line-status-pending",
-            LineStatus.Preparing => "line-status-preparing",
-            LineStatus.Ready => "line-status-ready",
-            LineStatus.Served => "line-status-served",
-            LineStatus.Cancelled => "line-status-cancelled",
+            OrderLineStatuses.Pending => "line-status-pending",
+            OrderLineStatuses.Preparing => "line-status-preparing",
+            OrderLineStatuses.ToServe => "line-status-ready",
+            OrderLineStatuses.Served => "line-status-served",
+            OrderLineStatuses.Canceled => "line-status-cancelled",
             _ => string.Empty
         };
 }

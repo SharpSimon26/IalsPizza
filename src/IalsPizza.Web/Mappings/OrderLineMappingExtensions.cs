@@ -23,7 +23,7 @@ public static class OrderLineMappingExtensions
             Quantity: dto.Quantity,
             UnitPrice: dto.UnitPrice,
             Notes: dto.OrderLineNotes,
-            Status: (LineStatus)dto.OrderLineStatusId);
+            Status: dto.OrderLineStatus);
     }
 
     public static CreateOrderLineRequest ToCreateRequest(this OrderLineViewModel viewModel)

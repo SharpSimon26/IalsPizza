@@ -1,10 +1,12 @@
-﻿namespace IalsPizza.Domain.Entities;
+﻿using IalsPizza.Domain.Shared;
+
+namespace IalsPizza.Domain.Entities;
 
 public partial class OrderLine
 {
     public int OrderLineID { get; private set; }
     public int OrderID { get; private set; }
-    public int OrderLineStatusID { get; private set; }
+    public OrderLineStatuses OrderLineStatusID { get; private set; }
     public int DishID { get; private set; }
     public string DishName { get; private set; } = string.Empty;
     public int Quantity { get; private set; }

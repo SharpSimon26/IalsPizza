@@ -16,7 +16,7 @@ public static class OrderMappingExtensions
             OrderLines: order.OrderLines
                 .Select(o => new OrderLineDto(
                     OrderLineId: o.OrderLineID,
-                    OrderLineStatusId: o.OrderLineStatusID,
+                    OrderLineStatus: o.OrderLineStatusID,
                     DishId: o.DishID,
                     DishName: o.DishName,
                     Quantity: o.Quantity,

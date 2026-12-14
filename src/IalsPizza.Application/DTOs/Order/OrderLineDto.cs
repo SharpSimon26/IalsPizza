@@ -1,8 +1,10 @@
+using IalsPizza.Domain.Shared;
+
 namespace IalsPizza.Application.DTOs.Order;
 
 public sealed record OrderLineDto(
     int OrderLineId,
-    int OrderLineStatusId,
+    OrderLineStatuses OrderLineStatus,
     int DishId,
     string DishName,
     int Quantity,

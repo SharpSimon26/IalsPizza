@@ -1,3 +1,5 @@
+using IalsPizza.Domain.Shared;
+
 namespace IalsPizza.Web.ViewModels.Orders;
 
 public sealed record OrderLineViewModel(
@@ -7,7 +9,7 @@ public sealed record OrderLineViewModel(
     int Quantity,
     decimal UnitPrice,
     string? Notes,
-    LineStatus Status)
+    OrderLineStatuses Status)
 {
     public decimal Total => Quantity * UnitPrice;
 }

@@ -1,9 +1,11 @@
-﻿namespace IalsPizza.Domain.Entities;
+﻿using IalsPizza.Domain.Shared;
+
+namespace IalsPizza.Domain.Entities;
 
 public partial class OrderLine
 {
     public OrderLine(
-        int orderLineStatusId,
+        OrderLineStatuses orderLineStatus,
         int dishId,
         string dishName,
         int quantity,
@@ -12,14 +14,14 @@ public partial class OrderLine
         DateTime orderLineDate)
     {
         ValidateDetails(
-            orderLineStatusId,
+            orderLineStatus,
             dishId,
             dishName,
             quantity,
             unitPrice,
             orderLineDate);
 
-        OrderLineStatusID = orderLineStatusId;
+        OrderLineStatusID = orderLineStatus;
         DishID = dishId;
         DishName = dishName.Trim();
         Quantity = quantity;
@@ -33,7 +35,7 @@ public partial class OrderLine
     public static OrderLine Rehydrate(
         int orderLineId,
         int orderId, 
-        int orderLineStatusId, 
+        OrderLineStatuses orderLineStatus, 
         int dishId, 
         string dishName, 
         int quantity, 
@@ -45,7 +47,7 @@ public partial class OrderLine
         {
             OrderLineID = orderLineId,
             OrderID = orderId,
-            OrderLineStatusID = orderLineStatusId,
+            OrderLineStatusID = orderLineStatus,
             DishID = dishId,
             DishName = dishName,
             Quantity = quantity,
@@ -56,14 +58,14 @@ public partial class OrderLine
     }
 
     private static void ValidateDetails(
-        int orderLineStatusId,
+        OrderLineStatuses orderLineStatus,
         int dishId,
         string dishName,
         int quantity,
         decimal unitPrice,
         DateTime orderLineDate)
     {
-        if (orderLineStatusId <= 0)
+        if (orderLineStatus <= 0)
         {
             throw new ArgumentException("Lo stato della riga d'ordine non è valido.");
         }
@@ -107,5 +109,22 @@ public partial class OrderLine
         }
 
         OrderID = orderId;
+    }
+
+    public void ChangeStatus(OrderLineStatuses newOrderLineStatus)
+    {
+        var currentStatus = OrderLineStatusID;
+
+        switch ((currentStatus, newOrderLineStatus))
+        {
+            case (OrderLineStatuses.Pending, OrderLineStatuses.Preparing or OrderLineStatuses.ToServe or OrderLineStatuses.Canceled):
+            case (OrderLineStatuses.Preparing, OrderLineStatuses.ToServe or OrderLineStatuses.Canceled):
+            case (OrderLineStatuses.ToServe, OrderLineStatuses.Served or OrderLineStatuses.Canceled):
+                OrderLineStatusID = newOrderLineStatus;
+                break;
+
+            default:
+                throw new InvalidOperationException("La transizione di stato richiesta non è consentita.");
+        }   
     }
 }

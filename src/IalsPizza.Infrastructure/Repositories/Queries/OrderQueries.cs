@@ -115,7 +115,7 @@ public class OrderQueries : AbstractRepository, IOrderQueries
                 ClosedAt: orderData.ClosedAt,
                 OrderLines: orderLineData.Select(x => new OrderLineDto(
                     OrderLineId: x.OrderLineId,
-                    OrderLineStatusId: x.OrderLineStatusId,
+                    OrderLineStatus: x.OrderLineStatusId,
                     DishId: x.DishId,
                     DishName: x.DishName,
                     Quantity: x.Quantity,

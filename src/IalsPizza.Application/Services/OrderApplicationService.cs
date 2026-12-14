@@ -3,6 +3,7 @@ using IalsPizza.Application.Interfaces.Repositories;
 using IalsPizza.Application.Mappings;
 using IalsPizza.Domain.Entities;
 using IalsPizza.Domain.Repositories;
+using IalsPizza.Domain.Shared;
 
 namespace IalsPizza.Application.Services;
 
@@ -11,14 +12,12 @@ public class OrderApplicationService : IOrderApplicationService
     private readonly IOrderRepository _orderRepository;
     private readonly ITableRepository _tableRepository;
     private readonly IDishRepository _dishRepository;
-    private readonly IOrderLineStatusRepository _orderLineStatusRepository;
 
-    public OrderApplicationService(IOrderRepository orderRepository, ITableRepository tableRepository, IDishRepository dishRepository, IOrderLineStatusRepository orderLineStatusRepository)
+    public OrderApplicationService(IOrderRepository orderRepository, ITableRepository tableRepository, IDishRepository dishRepository)
     {
         _orderRepository = orderRepository;
         _tableRepository = tableRepository;
         _dishRepository = dishRepository;
-        _orderLineStatusRepository = orderLineStatusRepository;
     }
 
     public async Task<OrderDetailDto?> GetByIdAsync(int orderId, CancellationToken cancellationToken = default)
@@ -49,9 +48,6 @@ public class OrderApplicationService : IOrderApplicationService
             throw new InvalidOperationException("Non è possibile creare un ordine senza piatti.");
         }
 
-        var initialStatus = await _orderLineStatusRepository.GetByNameAsync("In Attesa", cancellationToken)
-            ?? throw new InvalidOperationException("Lo stato iniziale delle righe d'ordine non è configurato.");
-
         var order = new Order(
             tableId: table.TableId,
             orderDate: DateTime.Now,
@@ -69,7 +65,7 @@ public class OrderApplicationService : IOrderApplicationService
             }
 
             order.AddOrderLine(
-                orderLineStatusId: initialStatus.OrderLineStatusID,
+                orderLineStatus: OrderLineStatuses.Pending,
                 dishId: dish.DishId,
                 dishName: dish.DishName,
                 quantity: 1,

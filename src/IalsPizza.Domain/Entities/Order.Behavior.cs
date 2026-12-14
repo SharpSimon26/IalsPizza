@@ -1,4 +1,6 @@
-﻿namespace IalsPizza.Domain.Entities;
+﻿using IalsPizza.Domain.Shared;
+
+namespace IalsPizza.Domain.Entities;
 
 public partial class Order
 {
@@ -20,12 +22,14 @@ public partial class Order
     {
         if (orderId <= 0)
         {
-            throw new ArgumentException("L'identificativo dell'ordine non è valido.");
+            throw new ArgumentException(
+                "L'identificativo dell'ordine non è valido.");
         }
 
         if (OrderID > 0)
         {
-            throw new InvalidOperationException("L'identificativo dell'ordine è già stato assegnato.");
+            throw new InvalidOperationException(
+                "L'identificativo dell'ordine è già stato assegnato.");
         }
 
         OrderID = orderId;
@@ -37,7 +41,7 @@ public partial class Order
     }
 
     public void AddOrderLine(
-        int orderLineStatusId,
+        OrderLineStatuses orderLineStatus,
         int dishId,
         string dishName,
         int quantity,
@@ -47,11 +51,12 @@ public partial class Order
     {
         if (ClosedAt is not null)
         {
-            throw new InvalidOperationException("Non è possibile aggiungere piatti a un ordine chiuso.");
+            throw new InvalidOperationException(
+                "Non è possibile aggiungere piatti a un ordine chiuso.");
         }
 
         _orderLines.Add(new OrderLine(
-            orderLineStatusId,
+            orderLineStatus,
             dishId,
             dishName,
             quantity,
@@ -63,7 +68,8 @@ public partial class Order
     public void RemoveOrderLine(int orderLineId)
     {
         var orderLine = _orderLines.FirstOrDefault(i => i.OrderLineID == orderLineId)
-            ?? throw new InvalidOperationException("La riga d'ordine non è presente in questo ordine.");
+            ?? throw new InvalidOperationException(
+                "La riga d'ordine non è presente in questo ordine.");
 
         _orderLines.Remove(orderLine);
     }
@@ -95,22 +101,41 @@ public partial class Order
     {
         if (tableId <= 0)
         {
-            throw new ArgumentException("Il tavolo selezionato non è valido.");
+            throw new ArgumentException(
+                "Il tavolo selezionato non è valido.");
         }
 
         if (orderDate > DateTime.Now.AddSeconds(30))
         {
-            throw new ArgumentException("La data dell'ordine non può essere collocata nel futuro.");
+            throw new ArgumentException(
+                "La data dell'ordine non può essere collocata nel futuro.");
         }
 
         if (closedAt != null && closedAt > DateTime.Now.AddSeconds(30))
         {
-            throw new ArgumentException("La data di chiusura dell'ordine non può essere collocata nel futuro.");
+            throw new ArgumentException(
+                "La data di chiusura dell'ordine non può essere collocata nel futuro.");
         }
 
         if (closedAt != null && closedAt < orderDate)
         {
-            throw new ArgumentException("La data di chiusura non può precedere la data dell'ordine.");
+            throw new ArgumentException(
+                "La data di chiusura non può precedere la data dell'ordine.");
         }
+    }
+
+    public void ChangeOrderLineStatus(int orderLineId, OrderLineStatuses newStatusId)
+    {
+        if (ClosedAt != null)
+        {
+            throw new InvalidOperationException(
+                "Non è possibile modificare le righe di un ordine chiuso.");
+        }
+
+        var orderLine = _orderLines.FirstOrDefault(x => x.OrderLineID == orderLineId)
+            ?? throw new InvalidOperationException(
+                "La riga d'ordine non è presente in questo ordine.");
+
+        orderLine.ChangeStatus(newStatusId);
     }
 }

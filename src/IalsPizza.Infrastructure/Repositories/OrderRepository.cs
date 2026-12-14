@@ -70,7 +70,7 @@ public class OrderRepository : AbstractRepository, IOrderRepository
                 OrderLine.Rehydrate(
                     i.OrderLineId, 
                     orderData.OrderID,
-                    i.OrderLineStatusId, 
+                    i.OrderLineStatus, 
                     i.DishId, 
                     i.DishName, 
                     i.Quantity,

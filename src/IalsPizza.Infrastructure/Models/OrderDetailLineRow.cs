@@ -1,8 +1,10 @@
-﻿namespace IalsPizza.Infrastructure.Models;
+﻿using IalsPizza.Domain.Shared;
+
+namespace IalsPizza.Infrastructure.Models;
 
 internal sealed record OrderDetailLineRow(
     int OrderLineId,
-    int OrderLineStatusId,
+    OrderLineStatuses OrderLineStatusId,
     string OrderLineStatusName,
     int DishId,
     string DishName,
