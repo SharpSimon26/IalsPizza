@@ -22,7 +22,7 @@
 
 <div class="menu-page">
 
-    <div class="menu-heading">
+    <div class="page-heading">
         <div>
             <p>
                 @(_currentSection switch
@@ -358,17 +358,7 @@
 
     private void OpenEditDishDrawer(DishViewModel dish)
     {
-        _dishFormViewModel = new DishFormViewModel
-        {
-            DishId = dish.DishId,
-            DishName = dish.DishName,
-            Description = dish.Description,
-            CategoryId = dish.CategoryId,
-            UnitPrice = dish.UnitPrice,
-            IsAvailable = dish.IsAvailable,
-            Ingredients = [.. dish.Ingredients]
-        };
-
+        _dishFormViewModel = dish.ToFormViewModel();
         _dishformError = null;
         _isDishDrawerOpen = true;
     }
@@ -469,12 +459,7 @@
 
     private void OpenEditIngredientDrawer(IngredientViewModel ingredient)
     {
-        _ingredientFormViewModel = new IngredientFormViewModel
-        {
-            IngredientId = ingredient.IngredientId,
-            IngredientName = ingredient.IngredientName
-        };
-
+        _ingredientFormViewModel = ingredient.ToFormViewModel();
         _ingredientFormError = null;
         _isIngredientDrawerOpen = true;
     }
@@ -625,13 +610,7 @@
 
     private void OpenEditCategoryDrawer(CategoryViewModel category)
     {
-        _categoryFormViewModel = new CategoryFormViewModel
-        {
-            CategoryId = category.CategoryId,
-            CategoryName = category.CategoryName,
-            CategoryIcon = category.CategoryIcon
-        };
-
+        _categoryFormViewModel = category.ToFormViewModel();
         _categoryFormError = null;
         _isCategoryDrawerOpen = true;
     }

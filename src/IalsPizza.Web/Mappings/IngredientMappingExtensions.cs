@@ -18,6 +18,15 @@ public static class IngredientMappingExtensions
             IngredientName: viewModel.IngredientName);
     }
 
+    public static IngredientFormViewModel ToFormViewModel(this IngredientViewModel viewModel)
+    {
+        return new IngredientFormViewModel
+        {
+            IngredientId = viewModel.IngredientId,
+            IngredientName = viewModel.IngredientName
+        };
+    }
+
     public static IngredientViewModel ToViewModel(this IngredientDto dto)
     {
         return new IngredientViewModel(

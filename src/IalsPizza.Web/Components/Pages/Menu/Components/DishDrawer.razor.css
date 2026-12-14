@@ -123,10 +123,6 @@
         font-size: .75rem;
     }
 
-    .dish-drawer {
-        max-width: 100%;
-    }
-
     .drawer-header,
     .dish-form {
         padding: 20px;

@@ -13,28 +13,6 @@
     gap: 20px;
 }
 
-.detail-breadcrumb {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    margin-bottom: 12px;
-    color: var(--app-muted);
-    font-size: .78rem;
-}
-
-.detail-breadcrumb a {
-    color: var(--accent-hover);
-    text-decoration: none;
-}
-
-.detail-breadcrumb a:hover {
-    text-decoration: underline;
-}
-
-.detail-breadcrumb i {
-    font-size: .65rem;
-}
-
 .detail-title {
     display: flex;
     align-items: center;

@@ -138,6 +138,50 @@ a {
     display: none;
 }
 
+/* Intestazione */
+
+.page-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.page-heading h1 {
+    margin: 0 0 5px;
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: var(--app-text);
+}
+
+.page-heading p {
+    margin: 0;
+    color: var(--app-muted);
+    font-size: .9rem;
+}
+
+.page-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 12px;
+    color: var(--app-muted);
+    font-size: .78rem;
+}
+
+.page-breadcrumb a {
+    color: var(--accent-hover);
+    text-decoration: none;
+}
+
+.page-breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.page-breadcrumb i {
+    font-size: .65rem;
+}
+
 /* Pulsante nuovo */
 
 .btn-primary-add {
@@ -179,7 +223,7 @@ a {
     animation: backdrop-in .2s ease;
 }
 
-.dish-drawer {
+.drawer-container {
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -421,6 +465,12 @@ a {
     .mobile-nav a.active {
         color: var(--accent-hover);
         font-weight: 700;
+    }
+}
+
+@media (max-width: 576px) {
+    .drawer-container {
+        max-width: 100%;
     }
 }
 

@@ -20,6 +20,17 @@ public static class CategoryMappingExtensions
             CategoryIcon: viewModel.CategoryIcon);
     }
 
+    public static CategoryFormViewModel ToFormViewModel(this CategoryViewModel viewModel)
+    {
+        return new CategoryFormViewModel
+        {
+            CategoryId = viewModel.CategoryId,
+            CategoryName = viewModel.CategoryName,
+            CategoryIcon = viewModel.CategoryIcon
+        };
+    }
+
+
     public static CategoryViewModel ToViewModel(this CategoryDto dto)
     {
         return new CategoryViewModel(

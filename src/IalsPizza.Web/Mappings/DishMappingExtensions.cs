@@ -32,6 +32,20 @@ public static class DishMappingExtensions
         };
     }
 
+    public static DishFormViewModel ToFormViewModel(this DishViewModel viewModel)
+    {
+        return new DishFormViewModel
+        {
+            DishId = viewModel.DishId,
+            DishName = viewModel.DishName,
+            Description = viewModel.Description,
+            CategoryId = viewModel.CategoryId,
+            UnitPrice = viewModel.UnitPrice,
+            IsAvailable = viewModel.IsAvailable,
+            Ingredients = viewModel.Ingredients
+        };
+    }
+
     public static DishViewModel ToViewModel(this DishDto dto)
     {
         return new DishViewModel(

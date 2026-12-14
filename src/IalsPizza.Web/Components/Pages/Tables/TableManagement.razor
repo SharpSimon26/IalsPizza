@@ -14,8 +14,14 @@
 
 <div class="tables-page">
 
-    <div class="tables-heading">
+    <div class="page-heading">
         <div>
+            <div class="page-breadcrumb">
+                <a href="/tables">Tavoli</a>
+                <i class="bi bi-chevron-right"></i>
+                <span>Gestione tavoli</span>
+            </div>
+
             <p>Permette di aggiungere e modificare i tavoli.</p>
         </div>
 
@@ -70,13 +76,7 @@
 
     private void OpenEditTableDrawer(TableViewModel table)
     {
-        _tableFormViewModel = new TableFormViewModel
-        {
-            TableId = table.TableId,
-            TableCode = table.TableCode,
-            IsActive = table.IsActive
-        };
-
+        _tableFormViewModel = table.ToFormViewModel();
         _tableFormError = null;
         _isTableDrawerOpen = true;
     }
@@ -92,6 +92,17 @@
         {
             _tableFormError = "Inserisci il nome del tavolo.";
             return;
+        }
+
+        if (!_tableFormViewModel.IsActive && _tableFormViewModel.TableId is int tableId)
+        {
+            var table = _tables.FirstOrDefault(x => x.TableId == tableId);
+
+            if (table?.IsOccupied == true)
+            {
+                _tableFormError = "Non è possibile disattivare un tavolo con un ordine attivo.";
+                return;
+            }
         }
 
         try
