@@ -1,0 +1,142 @@
+@using IalsPizza.Domain.Shared
+@using IalsPizza.Web.ViewModels.Orders
+
+<article class="order-line @(Model.Status == OrderLineStatuses.Canceled ? "line-cancelled" : "")">
+
+    <div class="line-main">
+
+        <div class="line-quantity">
+            @Model.Quantity<span>x</span>
+        </div>
+
+        <div class="line-info">
+            <div class="line-title">
+                <strong>@Model.DishName</strong>
+
+                <span class="line-status @GetStatusClass(Model.Status)">
+                    @GetStatusLabel(Model.Status)
+                </span>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.Notes))
+            {
+                <div class="line-notes">
+                    <i class="bi bi-chat-left-text"></i>
+                    @Model.Notes
+                </div>
+            }
+
+            <div class="line-price">
+                @Model.UnitPrice.ToString("C2")
+                <span>cadauno</span>
+            </div>
+
+            @if (IsOrderOpen)
+            {
+                var availableTransitions = GetAvailableTransitions(Model.Status);
+
+                @if (availableTransitions.Length > 0)
+                {
+                    <div class="line-actions">
+                        @foreach (var newStatus in availableTransitions)
+                        {
+                            <button type="button"
+                                    class="btn-change-status @GetActionClass(newStatus)"
+                                    disabled="@IsUpdating"
+                                    @onclick="() => OnStatusChange.InvokeAsync(newStatus)">
+                                @GetActionLabel(newStatus)
+                            </button>
+                        }
+                    </div>
+                }
+            }
+        </div>
+
+        <div class="line-total">
+            @Model.Total.ToString("C2")
+        </div>
+
+    </div>
+
+</article>
+
+@code {
+
+    [Parameter, EditorRequired]
+    public OrderLineViewModel Model { get; set; } = default!;
+
+    [Parameter]
+    public bool IsOrderOpen { get; set; }
+
+    [Parameter]
+    public bool IsUpdating { get; set; }
+
+    [Parameter]
+    public EventCallback<OrderLineStatuses> OnStatusChange { get; set; }
+
+    private static string GetStatusLabel(OrderLineStatuses status) =>
+        status switch
+        {
+            OrderLineStatuses.Pending => "In attesa",
+            OrderLineStatuses.Preparing => "In preparazione",
+            OrderLineStatuses.ToServe => "Da servire",
+            OrderLineStatuses.Served => "Servita",
+            OrderLineStatuses.Canceled => "Annullata",
+            _ => string.Empty
+        };
+
+    private static string GetStatusClass(OrderLineStatuses status) =>
+        status switch
+        {
+            OrderLineStatuses.Pending => "line-status-pending",
+            OrderLineStatuses.Preparing => "line-status-preparing",
+            OrderLineStatuses.ToServe => "line-status-ready",
+            OrderLineStatuses.Served => "line-status-served",
+            OrderLineStatuses.Canceled => "line-status-cancelled",
+            _ => string.Empty
+        };
+
+    private static string GetActionClass(OrderLineStatuses status) =>
+        status switch
+        {
+            OrderLineStatuses.Preparing => "btn-status-preparing",
+            OrderLineStatuses.ToServe => "btn-status-ready",
+            OrderLineStatuses.Served => "btn-status-served",
+            OrderLineStatuses.Canceled => "btn-status-cancel",
+            _ => string.Empty
+        };
+
+    private static OrderLineStatuses[] GetAvailableTransitions(OrderLineStatuses status) =>
+        status switch
+        {
+            OrderLineStatuses.Pending =>
+            [
+                OrderLineStatuses.Preparing,
+                OrderLineStatuses.ToServe,
+                OrderLineStatuses.Canceled
+            ],
+
+            OrderLineStatuses.Preparing =>
+            [
+                OrderLineStatuses.ToServe,
+                OrderLineStatuses.Canceled
+            ],
+
+            OrderLineStatuses.ToServe =>
+            [
+                OrderLineStatuses.Served
+            ],
+
+            _ => []
+        };
+
+    private static string GetActionLabel(OrderLineStatuses status) =>
+        status switch
+        {
+            OrderLineStatuses.Preparing => "Inizia preparazione",
+            OrderLineStatuses.ToServe => "Segna come pronta",
+            OrderLineStatuses.Served => "Segna come servita",
+            OrderLineStatuses.Canceled => "Annulla portata",
+            _ => string.Empty
+        };
+}

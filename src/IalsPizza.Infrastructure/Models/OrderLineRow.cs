@@ -5,7 +5,7 @@ namespace IalsPizza.Infrastructure.Models;
 internal sealed record OrderLineRow(
     int OrderLineId,
     int OrderId,
-    OrderLineStatuses OrderLineStatus,
+    OrderLineStatuses OrderLineStatusId,
     int DishId,
     string DishName,
     int Quantity,

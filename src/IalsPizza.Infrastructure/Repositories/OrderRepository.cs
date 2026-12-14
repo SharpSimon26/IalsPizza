@@ -1,6 +1,7 @@
 ﻿using Dapper;
 using IalsPizza.Domain.Entities;
 using IalsPizza.Domain.Repositories;
+using IalsPizza.Domain.Shared;
 using IalsPizza.Infrastructure.Database;
 using IalsPizza.Infrastructure.Models;
 using System.Data;
@@ -19,14 +20,25 @@ public class OrderRepository : AbstractRepository, IOrderRepository
 
         const string sql = """
             select
-                OrderID,
-                TableID,
-                OrderDate,
-                ClosedAt
-            from
-                Orders
-            where 
-                OrderID = @orderId
+                o.OrderID,
+                o.TableID,
+                t.TableCode,
+                count(*) as DishCount,
+                o.OrderDate,
+                o.ClosedAt
+            from Orders o
+            inner join 
+                Tables t
+                on t.TableID = o.TableID
+            inner join
+                OrderLines ol
+                on ol.OrderID = o.OrderID
+            group by o.OrderID, 
+                     o.TableID, 
+                     t.TableCode, 
+                     o.OrderDate, 
+                     o.ClosedAt
+            having o.OrderID = @orderId;
 
             select
                 OrderLineID,
@@ -70,7 +82,7 @@ public class OrderRepository : AbstractRepository, IOrderRepository
                 OrderLine.Rehydrate(
                     i.OrderLineId, 
                     orderData.OrderID,
-                    i.OrderLineStatus, 
+                    i.OrderLineStatusId, 
                     i.DishId, 
                     i.DishName, 
                     i.Quantity,
@@ -202,6 +214,39 @@ public class OrderRepository : AbstractRepository, IOrderRepository
     public async Task UpdateAsync(Order order, CancellationToken cancellationToken = default)
     {
         throw new NotImplementedException();
+    }
+
+    public async Task<bool> TryUpdateOrderLineStatusAsync(int orderId, int orderLineId, OrderLineStatuses expectedStatus, OrderLineStatuses newStatus, CancellationToken cancellationToken = default)
+    {
+        using IDbConnection conn = await connectionFactory.CreateConnectionAsync(cancellationToken);
+
+        const string sql = """
+            update OrderLines
+                set OrderLineStatusID = @newStatus
+            where OrderLineID = @orderLineId
+                and OrderID = @orderId
+                and OrderLineStatusID = @expectedStatus
+                and exists (
+                    select 1
+                        from Orders
+                    where Orders.OrderID = OrderLines.OrderID
+                        and Orders.ClosedAt is null
+                );
+            """;
+
+        var affectedRows = await conn.ExecuteAsync(
+            new CommandDefinition(
+                sql,
+                new
+                {
+                    orderId,
+                    orderLineId,
+                    expectedStatus = (int)expectedStatus,
+                    newStatus = (int)newStatus
+                },
+                cancellationToken: cancellationToken));
+
+        return affectedRows == 1;
     }
 
     public async Task DeleteAsync(int orderId, CancellationToken cancellationToken = default)

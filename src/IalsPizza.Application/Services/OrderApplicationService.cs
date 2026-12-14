@@ -84,6 +84,35 @@ public class OrderApplicationService : IOrderApplicationService
         throw new NotImplementedException();
     }
 
+    public async Task ChangeOrderLineStatusAsync(int orderId, int orderLineId, OrderLineStatuses newStatus, CancellationToken cancellationToken = default)
+    {
+        var order = await _orderRepository.GetByIdAsync(orderId, cancellationToken)
+            ?? throw new KeyNotFoundException(
+                $"L'ordine con id '{orderId}' non esiste.");
+
+        var orderLine = order.OrderLines.FirstOrDefault(
+            x => x.OrderLineID == orderLineId)
+            ?? throw new InvalidOperationException(
+                "La riga d'ordine non è presente in questo ordine.");
+
+        var expectedStatus = orderLine.OrderLineStatusID;
+
+        order.ChangeOrderLineStatus(orderLineId, newStatus);
+
+        var updated = await _orderRepository.TryUpdateOrderLineStatusAsync(
+            orderId,
+            orderLineId,
+            expectedStatus,
+            newStatus,
+            cancellationToken);
+
+        if (!updated)
+        {
+            throw new InvalidOperationException(
+                "La riga d'ordine è stata modificata da un altro dispositivo oppure l'ordine è stato chiuso.");
+        }
+    }
+
     public async Task DeleteAsync(int orderId, CancellationToken cancellationToken = default)
     {
         throw new NotImplementedException();
