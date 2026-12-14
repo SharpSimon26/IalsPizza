@@ -3,10 +3,14 @@
 @using IalsPizza.Application.Interfaces.Queries
 @using IalsPizza.Application.Interfaces.Repositories
 @using IalsPizza.Domain.Shared
+@using Microsoft.AspNetCore.SignalR.Client
 @using IalsPizza.Web.Components.Pages.OrderDetail.Components
 @using IalsPizza.Web.Mappings
 @using IalsPizza.Web.ViewModels.Orders
 
+@implements IAsyncDisposable
+
+@inject ILogger<OrderDetail> Logger
 @inject NavigationManager NavManager
 @inject IOrderQueries orderQueries
 @inject IOrderApplicationService orderApplicationService
@@ -190,6 +194,8 @@
 
     private List<PaymentViewModel> _payments = [];
 
+    private HubConnection? _hubConnection;
+
     private int? _updatingLineId;
 
     private string? _errorMessage = null;
@@ -210,6 +216,9 @@
             new("Contanti", 10.00m, DateTime.Today.AddHours(20).AddMinutes(55), "bi-cash"),
             new("Carta di credito", 5.00m, DateTime.Today.AddHours(21).AddMinutes(10), "bi-credit-card")
         );
+
+        // Avvia la connessione SignalR
+        await StartOrderUpdatesConnectionAsync();
     }
 
     private async Task ChangeLineStatusAsync(int orderLineId, OrderLineStatuses newStatus)
@@ -249,6 +258,70 @@
         }
 
         _order = order.ToViewModel();
+    }
+
+
+    private async Task StartOrderUpdatesConnectionAsync()
+    {
+        _hubConnection = new HubConnectionBuilder()
+            .WithUrl(NavManager.ToAbsoluteUri("/hubs/order-updates"))
+            .WithAutomaticReconnect()
+            .Build();
+
+        _hubConnection.On<int, int>(
+            "OrderLineStatusChanged",
+            async (orderId, orderLineId) =>
+            {
+                // Ignora le notifiche relative ad altri ordini.
+                if (orderId != OrderId)
+                {
+                    return;
+                }
+
+                Logger.LogDebug(
+                    "Ricevuta notifica per la riga {OrderLineId} dell'ordine {OrderId}.",
+                    orderLineId,
+                    orderId);
+
+                // Il callback viene eseguito fuori dal contesto del renderer Blazor.
+                await InvokeAsync(async () =>
+                {
+                    await LoadOrderAsync();
+                    StateHasChanged();
+                });
+            });
+
+        _hubConnection.Reconnecting += error =>
+        {
+            Logger.LogWarning(error, "Connessione SignalR in fase di riconnessione.");
+            return Task.CompletedTask;
+        };
+
+        _hubConnection.Reconnected += connectionId =>
+        {
+            Logger.LogInformation("Connessione SignalR ripristinata.");
+            return Task.CompletedTask;
+        };
+
+        try
+        {
+            await _hubConnection.StartAsync();
+
+            Logger.LogInformation("Connessione a OrderUpdatesHub stabilita.");
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Impossibile stabilire la connessione a OrderUpdatesHub.");
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        // Quando l'utente abbandona la pagina è necessario rilasciare la connessione SignalR
+        if (_hubConnection is not null)
+        {
+            await _hubConnection.DisposeAsync();
+        }
     }
 
     private decimal OrderTotal =>

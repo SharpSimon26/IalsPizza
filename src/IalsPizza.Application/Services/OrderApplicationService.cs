@@ -1,4 +1,5 @@
 ﻿using IalsPizza.Application.DTOs.Order;
+using IalsPizza.Application.Interfaces.Notifications;
 using IalsPizza.Application.Interfaces.Repositories;
 using IalsPizza.Application.Mappings;
 using IalsPizza.Domain.Entities;
@@ -12,12 +13,17 @@ public class OrderApplicationService : IOrderApplicationService
     private readonly IOrderRepository _orderRepository;
     private readonly ITableRepository _tableRepository;
     private readonly IDishRepository _dishRepository;
+    private readonly IOrderUpdateNotifier _orderUpdateNotifier;
 
-    public OrderApplicationService(IOrderRepository orderRepository, ITableRepository tableRepository, IDishRepository dishRepository)
+    public OrderApplicationService(IOrderRepository orderRepository, 
+                                   ITableRepository tableRepository, 
+                                   IDishRepository dishRepository, 
+                                   IOrderUpdateNotifier orderUpdateNotifier)
     {
         _orderRepository = orderRepository;
         _tableRepository = tableRepository;
         _dishRepository = dishRepository;
+        _orderUpdateNotifier = orderUpdateNotifier;
     }
 
     public async Task<OrderDetailDto?> GetByIdAsync(int orderId, CancellationToken cancellationToken = default)
@@ -111,6 +117,9 @@ public class OrderApplicationService : IOrderApplicationService
             throw new InvalidOperationException(
                 "La riga d'ordine è stata modificata da un altro dispositivo oppure l'ordine è stato chiuso.");
         }
+
+        // Notifica agli altri client dopo il salvataggio
+        await _orderUpdateNotifier.NotifyOrderLineStatusChangedAsync(orderId, orderLineId, cancellationToken);
     }
 
     public async Task DeleteAsync(int orderId, CancellationToken cancellationToken = default)

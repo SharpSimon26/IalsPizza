@@ -1,6 +1,9 @@
 using IalsPizza.Application.Configuration;
+using IalsPizza.Application.Interfaces.Notifications;
 using IalsPizza.Infrastructure.Configuration;
 using IalsPizza.Web.Components;
+using IalsPizza.Web.Hubs;
+using IalsPizza.Web.Notifications;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -8,10 +11,17 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
+// SignalR
+builder.Services.AddSignalR();
+builder.Services.AddScoped<IOrderUpdateNotifier, SignalROrderUpdateNotifier>();
+
 builder.Services.AddInfrastructure();
 builder.Services.AddApplication();
 
 var app = builder.Build();
+
+// Hub updates ordini
+app.MapHub<OrderUpdatesHub>("/hubs/order-updates");
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
