@@ -79,8 +79,8 @@
 }
 
 .line-status-served {
-    background: var(--stat-tables-bg);
-    color: var(--stat-tables-color);
+    background: var(--status-served-bg);
+    color: var(--status-served-color);
 }
 
 .line-status-cancelled {

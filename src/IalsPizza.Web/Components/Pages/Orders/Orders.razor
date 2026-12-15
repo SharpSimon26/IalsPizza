@@ -147,14 +147,7 @@
         _orders = (await orderQueries.GetOrdersSummaryAsync())
                                     .Where(dto => dto.ClosedAt is null)
                                     .OrderByDescending(dto => dto.OrderDate)
-                                    .Select(dto => new OrderViewModel(
-                                        OrderId: dto.OrderId,
-                                        TableCode: dto.TableCode,
-                                        DishCount: dto.DishCount,
-                                        OpenedAt: dto.OrderDate,
-                                        Status: dto.Status
-                                    ))
-                                    .ToList();
+                                    .ToViewModelList();
     }
 
     private IEnumerable<OrderViewModel> FilteredOrders =>

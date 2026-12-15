@@ -27,6 +27,10 @@
     --stat-ready-color: #7950ae;
 
     /* Stati ordini */
+    --status-pending-bg: #e1eaff;
+    --status-pending-color: #3155a0;
+    --status-pending-border: #b7cafa;
+
     --status-preparing-bg: #ffebd2;
     --status-preparing-color: #995b0b;
     --status-preparing-border: #f2c994;
@@ -35,9 +39,9 @@
     --status-ready-color: #176b4a;
     --status-ready-border: #a9ddc7;
 
-    --status-pending-bg: #e1eaff;
-    --status-pending-color: #3155a0;
-    --status-pending-border: #b7cafa;
+    --status-served-bg: #e2f0f3;
+    --status-served-color: #28606c;
+    --status-served-border: #b2d4dc;
 
     --status-canceled-bg: #fbe9e9;
     --status-canceled-color: #b52e3b;
@@ -75,6 +79,10 @@
     --stat-ready-color: #c6a9f5;
 
     /* Stati ordini */
+    --status-pending-bg: #263b5b;
+    --status-pending-color: #91b6ff;
+    --status-pending-border: #3c5680;
+
     --status-preparing-bg: #513c26;
     --status-preparing-color: #ffc477;
     --status-preparing-border: #795a36;
@@ -83,9 +91,9 @@
     --status-ready-color: #83d6ae;
     --status-ready-border: #32644f;
 
-    --status-pending-bg: #263b5b;
-    --status-pending-color: #91b6ff;
-    --status-pending-border: #3c5680;
+    --status-served-bg: #24434d;
+    --status-served-color: #9bd5df;
+    --status-served-border: #47717d;
 
     --status-canceled-bg: #462b30;
     --status-canceled-color: #f0a0a5;

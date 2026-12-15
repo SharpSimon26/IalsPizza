@@ -85,8 +85,8 @@
 }
 
 .status-to-serve {
-    background: var(--stat-ready-bg);
-    color: var(--stat-ready-color);
+    background: var(--status-ready-bg);
+    color: var(--status-ready-color);
 }
 
 /* Dettagli ordine */

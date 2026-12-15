@@ -2,6 +2,7 @@
 
 @using IalsPizza.Application.Interfaces.Queries
 @using IalsPizza.Domain.Shared
+@using IalsPizza.Web.Components.Pages.Home.Components
 @using IalsPizza.Web.Mappings
 @using IalsPizza.Web.ViewModels.Orders
 
@@ -90,65 +91,11 @@
 
             <div class="orders-list">
 
-                <div class="order-item">
-                    <div class="order-number">
-                        <strong>#104</strong>
-                        <span>Tavolo 3</span>  
-                    </div>
-                    <div class="order-details">
-                        <i class="bi bi-fork-knife"></i>
-                        <strong>2 portate</strong>
-                        <span>Ore 20:35</span>
-                    </div>  
-                    <span class="order-status status-preparing">
-                        In preparazione
-                    </span>
-                </div>
-
-                <div class="order-item">
-                    <div class="order-number">
-                        <strong>#103</strong>
-                        <span>Tavolo 7</span>
-                    </div>
-                    <div class="order-details">
-                        <i class="bi bi-fork-knife"></i>
-                        <strong>3 portate</strong>
-                        <span>Ore 20:28</span>
-                    </div> 
-                    <span class="order-status status-ready">
-                        Da servire
-                    </span>
-                </div>
-
-                <div class="order-item">
-                    <div class="order-number">
-                        <strong>#102</strong>
-                        <span>Tavolo 2</span>
-                    </div>
-                    <div class="order-details">
-                        <i class="bi bi-fork-knife"></i>
-                        <strong>4 portate</strong>
-                        <span>Ore 20:15</span>
-                    </div>
-                    <span class="order-status status-pending">
-                        In attesa
-                    </span>
-                </div>
-
-                <div class="order-item">
-                    <div class="order-number">
-                        <strong>#101</strong>
-                        <span>Tavolo 5</span>
-                    </div>
-                    <div class="order-details">
-                        <i class="bi bi-fork-knife"></i>
-                        <strong>2 portate</strong>
-                        <span>Ore 20:02</span>
-                    </div>                    
-                    <span class="order-status status-preparing">
-                        In preparazione
-                    </span>
-                </div>
+                @foreach (var order in _lastOrders)
+                {
+                    <OrderSummaryLineCard @key="@order.OrderId"
+                                          Model="@order" />
+                }
 
             </div>
 
@@ -205,11 +152,18 @@
 
 @code {
     private List<OrderLineStatisticsViewModel> _orderLineStats = [];
+    private List<OrderViewModel> _lastOrders = [];
 
     protected override async Task OnInitializedAsync()
     {
         // Statistiche ordini
         _orderLineStats = (await orderQueries.GetOrderStatisticsAsync()).ToViewModel();
+
+        // Ultimi 10 ordini recenti
+        _lastOrders = (await orderQueries.GetOrdersSummaryAsync())
+                        .OrderByDescending(dto => dto.OrderDate)
+                        .Take(10)
+                        .ToViewModelList();
     }
 
     private int GetCountByStatus(OrderLineStatuses status)

@@ -1,0 +1,48 @@
+@using IalsPizza.Domain.Shared
+@using IalsPizza.Web.ViewModels.Orders
+
+@inject NavigationManager NavManager
+
+<a href="/orders/@(Model.OrderId)" class="order-item">
+    <div class="order-number">
+        <strong>#@(Model.OrderId)</strong>
+        <span>@(Model.TableCode)</span>  
+    </div>
+    <div class="order-details">
+        <i class="bi bi-fork-knife"></i>
+        <strong>@(Model.DishCount) portat@(Model.DishCount == 1 ? "a" : "e")</strong>
+        <span>Ore @(Model.OpenedAt.ToString("HH:mm"))</span>
+    </div>  
+    <span class="order-status @GetStatusClass(Model.Status)">
+        @GetStatusLabel(Model.Status)
+    </span>
+</a>
+
+@code {
+
+    [Parameter, EditorRequired]
+
+    public OrderViewModel Model { get; set; } = default!;
+
+    private static string GetStatusLabel(OrderLineStatuses status) =>
+    status switch
+    {
+        OrderLineStatuses.Pending => "In attesa",
+        OrderLineStatuses.Preparing => "In preparazione",
+        OrderLineStatuses.ToServe => "Da servire",
+        OrderLineStatuses.Served => "Servito",
+        OrderLineStatuses.Canceled => "Annullato",
+        _ => string.Empty
+    };
+
+    private static string GetStatusClass(OrderLineStatuses status) =>
+        status switch
+        {
+            OrderLineStatuses.Pending => "line-status-pending",
+            OrderLineStatuses.Preparing => "line-status-preparing",
+            OrderLineStatuses.ToServe => "line-status-ready",
+            OrderLineStatuses.Served => "line-status-served",
+            OrderLineStatuses.Canceled => "line-status-canceled",
+            _ => string.Empty
+        };
+}
